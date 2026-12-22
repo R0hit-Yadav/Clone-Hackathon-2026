@@ -1,78 +1,112 @@
-import type { Issue, Priority, StatusId, WorkspaceData } from './types';
+import type { Activity, Comment, Issue, IssueType, Priority, StatusId, WorkspaceData } from './types';
 
 const members = [
-  { id: 'm_rohit', name: 'Rohit Yadav', initials: 'RY', color: '#5b5bd6' },
-  { id: 'm_ava', name: 'Ava Chen', initials: 'AC', color: '#d6409f' },
-  { id: 'm_leo', name: 'Leo Martins', initials: 'LM', color: '#12a594' },
-  { id: 'm_sara', name: 'Sara Okafor', initials: 'SO', color: '#e5484d' },
+  { id: 'u_rohit', name: 'Rohit Yadav', initials: 'RY', color: '#1d7afc', role: 'Frontend Engineer' },
+  { id: 'u_priya', name: 'Priya Nair', initials: 'PN', color: '#c9372c', role: 'Product Manager' },
+  { id: 'u_daniel', name: 'Daniel Okoye', initials: 'DO', color: '#22a06b', role: 'Backend Engineer' },
+  { id: 'u_mei', name: 'Mei Tanaka', initials: 'MT', color: '#8f7ee7', role: 'Product Designer' },
+  { id: 'u_lucas', name: 'Lucas Ferreira', initials: 'LF', color: '#e2b203', role: 'QA Engineer' },
+  { id: 'u_aisha', name: 'Aisha Rahman', initials: 'AR', color: '#6cc3e0', role: 'Mobile Engineer' },
 ];
 
 const labels = [
-  { id: 'l_bug', name: 'Bug', color: '#e5484d' },
-  { id: 'l_feature', name: 'Feature', color: '#8e4ec6' },
-  { id: 'l_improve', name: 'Improvement', color: '#3e63dd' },
-  { id: 'l_design', name: 'Design', color: '#d6409f' },
-  { id: 'l_perf', name: 'Performance', color: '#f76b15' },
-  { id: 'l_a11y', name: 'Accessibility', color: '#12a594' },
+  { id: 'l_frontend', name: 'frontend', color: '#1d7afc' },
+  { id: 'l_backend', name: 'backend', color: '#22a06b' },
+  { id: 'l_mobile', name: 'mobile', color: '#6cc3e0' },
+  { id: 'l_design', name: 'design', color: '#8f7ee7' },
+  { id: 'l_debt', name: 'tech-debt', color: '#8590a2' },
+  { id: 'l_customer', name: 'customer-reported', color: '#c9372c' },
 ];
 
-const projects = [
-  { id: 'p_web', name: 'Web App', color: '#5b5bd6' },
-  { id: 'p_mobile', name: 'Mobile Polish', color: '#12a594' },
-  { id: 'p_infra', name: 'Sync Engine', color: '#f76b15' },
+const epics = [
+  { id: 'e_checkout', name: 'One-page checkout', color: '#8f7ee7' },
+  { id: 'e_payments', name: 'Wallet payments', color: '#22a06b' },
+  { id: 'e_tracking', name: 'Order tracking', color: '#e2b203' },
+  { id: 'e_a11y', name: 'Accessibility audit', color: '#1d7afc' },
 ];
 
-type Row = [string, StatusId, Priority, string | null, string[], string | null, string?];
+// [title, type, status, priority, assignee, reporter, labels, epic, points, description]
+type Row = [string, IssueType, StatusId, Priority, string | null, string, string[], string | null, number | null, string];
 
 const rows: Row[] = [
-  ['Command palette fuzzy ranking ignores issue keys', 'in_progress', 1, 'm_rohit', ['l_bug'], 'p_web', 'Typing "TRK-4" should rank the exact key first. Currently title matches win.'],
-  ['Board columns collapse below 768px into swipeable lanes', 'in_review', 2, 'm_ava', ['l_design', 'l_feature'], 'p_mobile', 'Use scroll-snap with 86vw lanes so the next column peeks in.'],
-  ['Undo stack should coalesce rapid title edits', 'todo', 2, 'm_rohit', ['l_improve'], 'p_infra', 'Group edits to the same field within 1s into one history entry.'],
-  ['Cross-tab sync drops updates during quota errors', 'todo', 1, 'm_leo', ['l_bug'], 'p_infra'],
-  ['Focus ring disappears on priority picker items', 'backlog', 3, 'm_sara', ['l_a11y', 'l_bug'], 'p_web'],
-  ['Add reduced-motion fallback to drawer transitions', 'done', 3, 'm_ava', ['l_a11y'], 'p_web'],
-  ['Skeleton rows should match final row height (no layout shift)', 'done', 3, 'm_rohit', ['l_perf', 'l_design'], 'p_web'],
-  ['Keyboard: Shift+← / Shift+→ moves issue between columns', 'in_progress', 2, 'm_rohit', ['l_feature'], 'p_web'],
-  ['Empty state for filtered views with “Clear filters” action', 'done', 4, 'm_sara', ['l_design'], 'p_web'],
-  ['Persist draft of the new-issue form across reloads', 'in_review', 3, 'm_leo', ['l_improve'], 'p_web'],
-  ['Label picker supports type-to-filter and multi-select', 'todo', 3, 'm_ava', ['l_feature'], 'p_web'],
-  ['Virtualize list beyond 2,000 issues', 'backlog', 4, null, ['l_perf'], 'p_infra'],
-  ['Schema migration v1 → v2 for persisted workspace', 'done', 2, 'm_leo', ['l_improve'], 'p_infra'],
-  ['Detail sheet becomes full-screen on mobile', 'in_progress', 2, 'm_ava', ['l_design'], 'p_mobile'],
-  ['Due date chip turns red when overdue', 'todo', 4, null, ['l_design'], 'p_web'],
-  ['Corrupted storage recovery with backup + toast', 'done', 1, 'm_rohit', ['l_bug'], 'p_infra'],
-  ['Search highlights matching text in titles', 'backlog', 4, 'm_sara', ['l_improve'], 'p_web'],
-  ['Bulk select with X and apply status to selection', 'in_review', 2, 'm_rohit', ['l_feature'], 'p_web'],
-  ['Touch targets ≥ 44px in mobile toolbar', 'todo', 3, 'm_sara', ['l_a11y'], 'p_mobile'],
-  ['Investigate jank when dragging cards across columns', 'backlog', 0, null, ['l_perf'], 'p_web'],
-  ['Shortcut help overlay (?) grouped by context', 'done', 3, 'm_ava', ['l_feature'], 'p_web'],
-  ['Drop deprecated v0 export format', 'canceled', 4, 'm_leo', [], 'p_infra'],
-  ['Theme toggle respects prefers-color-scheme on first load', 'done', 3, 'm_ava', ['l_design'], 'p_web'],
-  ['Offline banner when navigator goes offline', 'backlog', 3, null, ['l_feature'], 'p_infra'],
+  ['Apple Pay button is cut off on Safari 17 when the cart has a coupon', 'bug', 'in_progress', 1, 'u_rohit', 'u_lucas', ['l_frontend', 'l_customer'], 'e_payments', 2,
+    'Steps to reproduce:\n1. Add any item and apply code SPRING10\n2. Open checkout in Safari 17.2 (macOS)\n3. The wallet row wraps and the Apple Pay button is clipped at 280px\n\nExpected: buttons stack below 360px container width.'],
+  ['Merge shipping and payment steps into a single page', 'story', 'in_progress', 2, 'u_rohit', 'u_priya', ['l_frontend', 'l_design'], 'e_checkout', 8,
+    'As a returning customer I want to enter shipping and payment on one screen so I can finish checkout faster.\n\nAcceptance criteria\n- Address and card sections are visible together on ≥ 1024px\n- Sections collapse to an accordion under 768px\n- Validation runs per section, not on submit only'],
+  ['Address autocomplete for the shipping form', 'story', 'todo', 3, 'u_mei', 'u_priya', ['l_frontend'], 'e_checkout', 5,
+    'Suggest addresses after 3 characters. Keyboard: ↑/↓ to move, Enter to pick, Esc to close. Manual entry must remain possible.'],
+  ['Promo code still accepted after its expiry date', 'bug', 'todo', 1, 'u_daniel', 'u_lucas', ['l_backend', 'l_customer'], 'e_checkout', 3,
+    'Code WINTER25 expired on 30 Nov but /api/cart/apply-promo still returns 200. Validate expiry server-side in UTC.'],
+  ['Add Google Pay on Android web', 'story', 'todo', 2, 'u_aisha', 'u_priya', ['l_mobile', 'l_frontend'], 'e_payments', 5, ''],
+  ['Order status timeline on the order details page', 'story', 'in_review', 3, 'u_mei', 'u_priya', ['l_design', 'l_frontend'], 'e_tracking', 5,
+    'Placed → Packed → Shipped → Out for delivery → Delivered, with timestamps. Show carrier link when available.'],
+  ['Carrier webhook retries create duplicate tracking events', 'bug', 'in_progress', 2, 'u_daniel', 'u_daniel', ['l_backend'], 'e_tracking', 3,
+    'Idempotency key is not persisted when the first attempt times out. Store event id before acknowledging.'],
+  ['Card number field does not announce errors to screen readers', 'bug', 'todo', 2, 'u_rohit', 'u_mei', ['l_frontend'], 'e_a11y', 2,
+    'Errors appear visually but aria-describedby is missing. VoiceOver reads nothing after an invalid number.'],
+  ['Focus is lost after closing the edit-address modal', 'bug', 'done', 3, 'u_rohit', 'u_lucas', ['l_frontend'], 'e_a11y', 1, ''],
+  ['Colour contrast of disabled buttons below 3:1', 'task', 'done', 4, 'u_mei', 'u_mei', ['l_design'], 'e_a11y', 1, ''],
+  ['Migrate cart service to the v3 pricing API', 'task', 'in_progress', 3, 'u_daniel', 'u_daniel', ['l_backend', 'l_debt'], null, 8,
+    'v2 is deprecated on 31 Jan. Feature flag: cart_pricing_v3. Roll out 5% → 50% → 100%.'],
+  ['Push notification when the order is out for delivery', 'story', 'todo', 3, 'u_aisha', 'u_priya', ['l_mobile'], 'e_tracking', 3, ''],
+  ['Remove legacy jQuery from the cart drawer', 'task', 'todo', 5, null, 'u_rohit', ['l_frontend', 'l_debt'], null, 3, ''],
+  ['Saved cards list shows expired cards first', 'bug', 'in_review', 3, 'u_rohit', 'u_lucas', ['l_frontend'], 'e_payments', 1, 'Sort by last used, expired cards last and greyed out.'],
+  ['Design empty state for “no orders yet”', 'task', 'done', 4, 'u_mei', 'u_priya', ['l_design'], 'e_tracking', 1, ''],
+  ['Keyboard trap inside the coupon tooltip', 'bug', 'in_review', 2, 'u_lucas', 'u_lucas', ['l_frontend'], 'e_a11y', 1, ''],
+  ['Write contract tests for the payments gateway', 'task', 'todo', 3, 'u_lucas', 'u_daniel', ['l_backend'], 'e_payments', 3, ''],
+  ['Estimated delivery date is off by one day across timezones', 'bug', 'todo', 2, 'u_daniel', 'u_priya', ['l_backend', 'l_customer'], 'e_tracking', 2,
+    'Customers in UTC−5 see Thursday instead of Friday. Compute in the warehouse timezone and format on the client.'],
+  ['Skeleton loaders for the order history list', 'task', 'done', 4, 'u_rohit', 'u_mei', ['l_frontend'], 'e_tracking', 1, ''],
+  ['Guest checkout: offer account creation after purchase', 'story', 'todo', 4, null, 'u_priya', ['l_frontend'], 'e_checkout', 3, ''],
+  ['3-D Secure challenge opens behind the iOS keyboard', 'bug', 'in_progress', 1, 'u_aisha', 'u_lucas', ['l_mobile', 'l_customer'], 'e_payments', 2, ''],
+  ['Reduce checkout bundle size below 180 kB', 'task', 'todo', 3, 'u_rohit', 'u_rohit', ['l_frontend', 'l_debt'], 'e_checkout', 5, 'Currently 241 kB gzip. Split the address autocomplete and lazy-load wallet SDKs.'],
+  ['Add “Reorder” button to past orders', 'story', 'done', 3, 'u_aisha', 'u_priya', ['l_mobile', 'l_frontend'], 'e_tracking', 3, ''],
+  ['Audit tab order on the payment step', 'task', 'done', 3, 'u_lucas', 'u_mei', ['l_frontend'], 'e_a11y', 2, ''],
+  ['Support split shipping for mixed-availability carts', 'story', 'todo', 4, null, 'u_priya', ['l_backend'], 'e_checkout', 13, ''],
+  ['Rate-limit the promo code endpoint', 'task', 'in_review', 2, 'u_daniel', 'u_daniel', ['l_backend'], 'e_checkout', 2, ''],
 ];
 
 /** Deterministic seed so screenshots and tests are reproducible. */
-export function createSeed(now = Date.UTC(2026, 11, 20, 10, 0, 0)): WorkspaceData {
+export function createSeed(now = Date.UTC(2026, 11, 22, 9, 30, 0)): WorkspaceData {
   const issues: Record<string, Issue> = {};
-  const day = 86_400_000;
-  rows.forEach(([title, status, priority, assigneeId, labelIds, projectId, description], i) => {
-    const id = `iss_seed${String(i + 1).padStart(2, '0')}`;
-    const due = i % 5 === 0 ? new Date(now + (i - 8) * day).toISOString().slice(0, 10) : null;
+  const activity: Activity[] = [];
+  const hour = 3_600_000;
+  const day = 24 * hour;
+  const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
+
+  rows.forEach(([title, type, status, priority, assigneeId, reporterId, labelIds, epicId, points, description], i) => {
+    const id = `iss_${String(i + 1).padStart(3, '0')}`;
+    const createdAt = now - (rows.length - i) * day * 0.6 - (i % 5) * hour;
+    const updatedAt = Math.min(now - (i % 7) * hour * 5, createdAt + day * (1 + (i % 4)));
+    const due = i % 4 === 1 ? iso(now + (i - 10) * day * 0.5) : null;
     issues[id] = {
-      id,
-      number: i + 1,
-      title,
-      description: description ?? '',
-      status,
-      priority,
-      assigneeId,
-      labelIds,
-      projectId,
-      dueDate: due,
-      sortOrder: (i + 1) * 1000,
-      createdAt: now - (rows.length - i) * day * 0.7,
-      updatedAt: now - (rows.length - i) * day * 0.3,
+      id, number: 101 + i, type, title, description, status, priority, assigneeId, reporterId, labelIds, epicId, points,
+      dueDate: due, sortOrder: (i + 1) * 1000, createdAt, updatedAt,
     };
+    activity.push({ id: `act_${id}_c`, issueId: id, actorId: reporterId, at: createdAt, kind: 'created' });
+    if (status !== 'todo') {
+      activity.push({ id: `act_${id}_s`, issueId: id, actorId: assigneeId ?? reporterId, at: updatedAt, kind: 'field', field: 'status', from: 'todo', to: status });
+    }
   });
-  return { teamKey: 'TRK', nextNumber: rows.length + 1, issues, members, labels, projects };
+
+  const comments: Record<string, Comment> = {};
+  const c = (id: string, issueId: string, authorId: string, body: string, ago: number) => {
+    comments[id] = { id, issueId, authorId, body, createdAt: now - ago, editedAt: null };
+  };
+  c('cm_1', 'iss_001', 'u_lucas', 'Also reproducible on iPad Safari in split view. Screenshot attached in the QA channel.', 26 * hour);
+  c('cm_2', 'iss_001', 'u_rohit', 'Found it: the wallet row has a fixed min-width. Switching to a wrapping flex row with a 360px container query.', 5 * hour);
+  c('cm_3', 'iss_002', 'u_mei', 'Final layout is in the design file, page “Checkout v2 / desktop”. Accordion spec is on the mobile page.', 3 * day);
+  c('cm_4', 'iss_002', 'u_priya', 'Let’s keep the order summary sticky on desktop — it was the top request in the last survey.', 2 * day);
+  c('cm_5', 'iss_004', 'u_daniel', 'Confirmed. Expiry is compared in local server time. Fix is small, picking it up after the pricing migration.', 9 * hour);
+  c('cm_6', 'iss_007', 'u_daniel', 'Patch is up. Duplicate rate went from 2.1% to 0 on staging over 24h.', 4 * hour);
+  c('cm_7', 'iss_021', 'u_aisha', 'Only happens on iOS 17.1 with the custom keyboard extension. Moving the challenge into a sheet fixes it.', 7 * hour);
+
+  activity.sort((a, b) => a.at - b.at);
+  return {
+    projectKey: 'HBR',
+    projectName: 'Harbor Checkout',
+    currentUserId: 'u_rohit',
+    nextNumber: 101 + rows.length,
+    issues, members, labels, epics, comments, activity,
+  };
 }

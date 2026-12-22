@@ -5,4 +5,4 @@ export function uid(prefix = 'id'): string {
   return `${prefix}_${rnd}`;
 }
 
-export const issueKey = (teamKey: string, n: number) => `${teamKey}-${n}`;
+export const issueKey = (projectKey: string, n: number) => `${projectKey}-${n}`;

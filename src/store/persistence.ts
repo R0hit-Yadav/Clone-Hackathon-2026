@@ -2,7 +2,7 @@ import { createSeed } from '../domain/seed';
 import type { WorkspaceData } from '../domain/types';
 
 export const STORAGE_KEY = 'tracklane:workspace';
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 interface Envelope { schemaVersion: number; savedAt: number; data: unknown }
 
@@ -14,30 +14,57 @@ export type LoadResult =
 
 export interface KV { getItem(k: string): string | null; setItem(k: string, v: string): void; removeItem(k: string): void }
 
-/** v1 stored labels as a single `label` string and had no projects/dueDate. */
+/** Step-wise migrations: each step upgrades one version. */
 function migrate(version: number, raw: any): WorkspaceData {
   let d = raw;
   if (version < 2) {
+    // v1 stored a single `label` string and had no projects/dueDate/sortOrder.
     const issues: Record<string, unknown> = {};
     for (const [id, i] of Object.entries<any>(d.issues ?? {})) {
-      issues[id] = {
-        ...i,
-        labelIds: i.labelIds ?? (i.label ? [i.label] : []),
-        projectId: i.projectId ?? null,
-        dueDate: i.dueDate ?? null,
-        sortOrder: i.sortOrder ?? i.number * 1000,
-      };
-      delete (issues[id] as any).label;
+      const { label, ...rest } = i;
+      issues[id] = { ...rest, labelIds: i.labelIds ?? (label ? [label] : []), projectId: i.projectId ?? null, dueDate: i.dueDate ?? null, sortOrder: i.sortOrder ?? i.number * 1000 };
     }
     d = { ...d, issues, projects: d.projects ?? [] };
+  }
+  if (version < 3) {
+    // v3: Jira-style model — 4 statuses, 5-level priority, issue types, epics, comments, activity.
+    const statusMap: Record<string, string> = { backlog: 'todo', todo: 'todo', in_progress: 'in_progress', in_review: 'in_review', done: 'done', canceled: 'done' };
+    const prioMap: Record<number, number> = { 0: 3, 1: 1, 2: 2, 3: 3, 4: 4 };
+    const firstMember = d.members?.[0]?.id ?? 'u_unknown';
+    const issues: Record<string, unknown> = {};
+    for (const [id, i] of Object.entries<any>(d.issues ?? {})) {
+      const { projectId, ...rest } = i;
+      issues[id] = {
+        ...rest,
+        type: i.type ?? 'task',
+        status: statusMap[i.status] ?? 'todo',
+        priority: prioMap[i.priority] ?? 3,
+        reporterId: i.reporterId ?? i.assigneeId ?? firstMember,
+        epicId: i.epicId ?? projectId ?? null,
+        points: i.points ?? null,
+      };
+    }
+    d = {
+      projectKey: d.projectKey ?? d.teamKey ?? 'TRK',
+      projectName: d.projectName ?? 'Workspace',
+      currentUserId: d.currentUserId ?? firstMember,
+      nextNumber: d.nextNumber,
+      issues,
+      members: (d.members ?? []).map((m: any) => ({ role: '', ...m })),
+      labels: d.labels ?? [],
+      epics: d.epics ?? d.projects ?? [],
+      comments: d.comments ?? {},
+      activity: d.activity ?? [],
+    };
   }
   return d as WorkspaceData;
 }
 
 export function isWorkspace(d: any): d is WorkspaceData {
-  return !!d && typeof d === 'object' && typeof d.teamKey === 'string' && typeof d.nextNumber === 'number'
-    && d.issues && typeof d.issues === 'object' && Array.isArray(d.members) && Array.isArray(d.labels) && Array.isArray(d.projects)
-    && Object.values<any>(d.issues).every((i) => typeof i?.id === 'string' && typeof i?.title === 'string' && Array.isArray(i?.labelIds));
+  return !!d && typeof d === 'object' && typeof d.projectKey === 'string' && typeof d.nextNumber === 'number'
+    && d.issues && typeof d.issues === 'object' && Array.isArray(d.members) && Array.isArray(d.labels) && Array.isArray(d.epics)
+    && d.comments && typeof d.comments === 'object' && Array.isArray(d.activity)
+    && Object.values<any>(d.issues).every((i) => typeof i?.id === 'string' && typeof i?.title === 'string' && Array.isArray(i?.labelIds) && typeof i?.status === 'string');
 }
 
 export function load(kv: KV | null): LoadResult {

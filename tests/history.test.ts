@@ -3,17 +3,17 @@ import { createSeed } from '../src/domain/seed';
 import { commit, COALESCE_MS, HISTORY_LIMIT, initHistory, redo, undo } from '../src/store/history';
 import { reduce } from '../src/store/reducer';
 
-const edit = (d: ReturnType<typeof createSeed>, title: string) => reduce(d, { type: 'issue/update', ids: ['iss_seed01'], patch: { title }, now: 1 });
+const edit = (d: ReturnType<typeof createSeed>, title: string) => reduce(d, { type: 'issue/update', ids: ['iss_001'], patch: { title }, now: 1 });
 
 describe('history', () => {
   it('undoes and redoes', () => {
     let h = initHistory(createSeed());
     const original = h.present;
     h = commit(h, edit(h.present, 'A'), 'edit', 0);
-    expect(h.present.issues.iss_seed01.title).toBe('A');
+    expect(h.present.issues.iss_001.title).toBe('A');
     const u = undo(h);
     expect(u.history.present).toBe(original);
-    expect(redo(u.history).history.present.issues.iss_seed01.title).toBe('A');
+    expect(redo(u.history).history.present.issues.iss_001.title).toBe('A');
   });
 
   it('coalesces edits with the same key inside the window', () => {
