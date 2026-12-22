@@ -1,5 +1,6 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Icon } from './icons';
+
 import { Kbd } from './Kbd';
 
 export interface PickerItem {
@@ -11,6 +12,8 @@ export interface PickerItem {
   checked?: boolean;
   group?: string;
   keywords?: string;
+  /** Replaces icon+label (e.g. a status lozenge). */
+  render?: ReactNode;
 }
 
 interface Props {
@@ -132,8 +135,10 @@ export function Picker({ title, placeholder, items, multi, anchor, onSelect, onC
                   onClick={() => pick(item)}
                 >
                   {multi && <span className={`checkbox ${item.checked ? 'is-on' : ''}`}>{item.checked && <Icon.Check width={12} height={12} />}</span>}
-                  {item.icon && <span className="picker__icon">{item.icon}</span>}
-                  <span className="picker__label">{item.label}</span>
+                  {item.render ? <span className="picker__label">{item.render}</span> : <>
+                    {item.icon && <span className="picker__icon">{item.icon}</span>}
+                    <span className="picker__label">{item.label}</span>
+                  </>}
                   {item.hint && <span className="picker__hint">{item.hint}</span>}
                   {!multi && item.checked && <Icon.Check className="picker__check" />}
                   {item.shortcut && <span className="picker__shortcut">{item.shortcut.length > 1 ? <Kbd combo={item.shortcut} /> : <kbd className="kbd">{item.shortcut}</kbd>}</span>}

@@ -1,74 +1,102 @@
 /* ===== Design tokens ======================================================
-   Spacing: 4px base. Type: 12 / 13 / 14 / 16 / 20 / 24 (1.2 ratio, tuned).
-   Surfaces: bg → panel → raised → overlay, separated by 1px hairlines.
-   Breakpoints (in app.css): 1280 detail overlays · 1024 compact · 768 mobile · 480 xs
+   Type:    native system stack · 12 / 14 / 16 / 20 / 24 / 29 · body 14/20
+   Space:   4px grid (4 8 12 16 20 24 32 40)
+   Radius:  3 (lozenge) · 4 (inputs) · 6 (cards) · 8 (panels) · 12 (dialogs)
+   Elevation: raised (cards) · overlay (popovers) · modal (dialogs)
+   Motion:  100 / 160 / 240ms · ease-out for enter, ease-in for exit
    ========================================================================= */
 :root {
-  --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+  --font: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Ubuntu', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+  --mono: ui-monospace, 'SF Mono', 'Cascadia Mono', 'Ubuntu Mono', Menlo, Consolas, monospace;
 
-  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px; --fs-2xl: 24px;
-  --lh-tight: 1.25; --lh: 1.5;
+  --fs-xs: 11px; --fs-sm: 12px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px; --fs-2xl: 24px;
 
-  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px;
+  --r-xs: 3px; --r-sm: 4px; --r-md: 6px; --r-lg: 8px; --r-xl: 12px;
 
-  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-xl: 14px; --r-full: 999px;
+  --topnav-h: 56px;
+  --sidebar-w: 240px;
+  --sidebar-w-collapsed: 20px;
+  --row-h: 40px;
+  --col-w: 272px;
 
-  --row-h: 40px;           /* shared by rows & skeleton rows → zero layout shift */
-  --sidebar-w: 244px;
-  --detail-w: 460px;
-  --toolbar-h: 52px;
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --ease-spring: cubic-bezier(.34, 1.36, .64, 1);
+  --t-fast: 100ms; --t: 160ms; --t-slow: 240ms;
 
-  --ease: cubic-bezier(.2, .8, .2, 1);
-  --ease-out: cubic-bezier(.16, 1, .3, 1);
-  --dur-fast: 120ms; --dur: 180ms; --dur-slow: 260ms;
-
-  --accent: #5b5bd6;
-  --accent-hover: #6e6ade;
-  --urgent: #f2555a;
-  --st-backlog: #8b8d98; --st-todo: #b0b4ba; --st-progress: #f5a524; --st-review: #3e8ef7; --st-done: #5b5bd6; --st-canceled: #6f6e77;
-}
-
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --bg: #0f1011;
-  --panel: #141516;
-  --raised: #1b1c1e;
-  --hover: #202124;
-  --active: #26272b;
-  --line: #24252a;
-  --line-strong: #2f3036;
-  --fg: #eeeff1;
-  --fg-2: #b4b6bd;
-  --fg-3: #7d808a;
-  --accent-soft: rgba(91, 91, 214, .18);
-  --sel: rgba(91, 91, 214, .14);
-  --shadow-lg: 0 16px 48px rgba(0, 0, 0, .5), 0 0 0 1px rgba(255, 255, 255, .06);
-  --shadow-md: 0 4px 16px rgba(0, 0, 0, .35);
-  --scrim: rgba(0, 0, 0, .5);
+  --prio-highest: #c9372c; --prio-high: #e2483d; --prio-medium: #e2a203; --prio-low: #1d7afc;
+  --type-story: #22a06b; --type-task: #1d7afc; --type-bug: #e2483d;
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: #fcfcfd;
-  --panel: #f7f7f8;
-  --raised: #ffffff;
-  --hover: #f0f0f3;
-  --active: #e8e8ec;
-  --line: #e8e8ec;
-  --line-strong: #dcdce1;
-  --fg: #1c1d21;
-  --fg-2: #50525a;
-  --fg-3: #8a8c94;
-  --accent-soft: rgba(91, 91, 214, .12);
-  --sel: rgba(91, 91, 214, .09);
-  --shadow-lg: 0 16px 48px rgba(16, 17, 20, .16), 0 0 0 1px rgba(16, 17, 20, .06);
-  --shadow-md: 0 4px 16px rgba(16, 17, 20, .1);
-  --scrim: rgba(16, 17, 20, .32);
-  --st-todo: #8a8c94;
+  --brand: #1868db; --brand-hover: #1558bc; --brand-pressed: #0f4796; --brand-subtle: #e9f2fe; --brand-text: #1558bc;
+  --text: #1f2533; --text-subtle: #4b5565; --text-subtlest: #7a8496; --text-inverse: #fff; --text-disabled: #9aa3b2;
+  --bg: #fff;
+  --surface: #fff;
+  --surface-sunken: #f5f6f8;
+  --surface-raised: #fff;
+  --surface-overlay: #fff;
+  --hover: rgba(15, 30, 60, .06);
+  --pressed: rgba(15, 30, 60, .12);
+  --neutral-btn: rgba(15, 30, 60, .06);
+  --line: #e4e6ea;
+  --line-strong: #cfd3da;
+  --input-border: #8c94a3;
+  --focus: #388bff;
+  --danger: #c9372c; --danger-hover: #ae2e24; --danger-subtle: #ffecea;
+  --success: #22a06b; --warning: #e2a203;
+  --selected: #e9f2fe;
+  --shadow-raised: 0 1px 1px rgba(15, 30, 60, .2), 0 0 1px rgba(15, 30, 60, .28);
+  --shadow-raised-hover: 0 4px 8px -2px rgba(15, 30, 60, .2), 0 0 1px rgba(15, 30, 60, .3);
+  --shadow-overlay: 0 8px 12px rgba(15, 30, 60, .14), 0 0 1px rgba(15, 30, 60, .3);
+  --shadow-drag: 0 18px 28px -6px rgba(15, 30, 60, .28), 0 0 1px rgba(15, 30, 60, .3);
+  --blanket: rgba(10, 18, 36, .5);
+
+  --loz-neutral-bg: #e2e5ea; --loz-neutral-fg: #3f4a5c;
+  --loz-progress-bg: #cfe1fd; --loz-progress-fg: #0a4fb0;
+  --loz-review-bg: #e2dcfb; --loz-review-fg: #5240a8;
+  --loz-success-bg: #c6f0dc; --loz-success-fg: #1c6646;
+
+  --chart-neutral: #8590a2; --chart-blue: #1d7afc; --chart-purple: #8f7ee7; --chart-green: #22a06b;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --brand: #579dff; --brand-hover: #85b8ff; --brand-pressed: #9fc6ff; --brand-subtle: #1c2b41; --brand-text: #85b8ff;
+  --text: #c7d1db; --text-subtle: #9fadbc; --text-subtlest: #8696a7; --text-inverse: #1d2125; --text-disabled: #5d6b7a;
+  --bg: #1d2125;
+  --surface: #1d2125;
+  --surface-sunken: #161a1d;
+  --surface-raised: #22272b;
+  --surface-overlay: #282e33;
+  --hover: rgba(166, 197, 226, .08);
+  --pressed: rgba(166, 197, 226, .16);
+  --neutral-btn: rgba(166, 197, 226, .08);
+  --line: rgba(166, 197, 226, .14);
+  --line-strong: rgba(166, 197, 226, .24);
+  --input-border: #738496;
+  --focus: #85b8ff;
+  --danger: #f87168; --danger-hover: #fd9891; --danger-subtle: #42221f;
+  --success: #4bce97; --warning: #f5cd47;
+  --selected: #1c2b41;
+  --shadow-raised: 0 1px 1px rgba(3, 4, 4, .5), 0 0 1px rgba(3, 4, 4, .5);
+  --shadow-raised-hover: 0 6px 10px -2px rgba(3, 4, 4, .5), 0 0 0 1px rgba(166, 197, 226, .12);
+  --shadow-overlay: 0 0 0 1px rgba(188, 214, 240, .08), 0 8px 12px rgba(3, 4, 4, .36), 0 0 1px rgba(3, 4, 4, .5);
+  --shadow-drag: 0 0 0 1px rgba(188, 214, 240, .1), 0 18px 28px -6px rgba(3, 4, 4, .6);
+  --blanket: rgba(3, 4, 4, .6);
+
+  --loz-neutral-bg: #2c333a; --loz-neutral-fg: #9fadbc;
+  --loz-progress-bg: #09326c; --loz-progress-fg: #85b8ff;
+  --loz-review-bg: #352c63; --loz-review-fg: #b8acf6;
+  --loz-success-bg: #164b35; --loz-success-fg: #7ee2b8;
+
+  --chart-neutral: #738496; --chart-blue: #579dff; --chart-purple: #9f8fef; --chart-green: #4bce97;
+  --prio-highest: #f87168; --prio-high: #fd9891; --prio-medium: #f5cd47; --prio-low: #579dff;
+  --type-story: #2abb7f; --type-task: #388bff; --type-bug: #e2483d;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  :root { --dur-fast: 0ms; --dur: 0ms; --dur-slow: 0ms; }
-  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+  :root { --t-fast: 0ms; --t: 0ms; --t-slow: 0ms; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }

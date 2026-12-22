@@ -1,19 +1,19 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { ViewMode } from '../domain/types';
 
-export interface Route { view: ViewMode; issue: string | null; project: string | null }
+export interface Route { view: ViewMode; issue: string | null; epic: string | null }
 
 /** Hash routing keeps deep links working on static hosting (GitHub Pages). */
 export function parseHash(hash: string): Route {
   const [path, qs = ''] = hash.replace(/^#\/?/, '').split('?');
   const params = new URLSearchParams(qs);
-  const view: ViewMode = path === 'board' ? 'board' : 'list';
-  return { view, issue: params.get('issue'), project: params.get('project') };
+  const view: ViewMode = path === 'list' ? 'list' : path === 'summary' ? 'summary' : 'board';
+  return { view, issue: params.get('issue'), epic: params.get('epic') };
 }
 
 export function toHash(r: Route): string {
   const p = new URLSearchParams();
-  if (r.project) p.set('project', r.project);
+  if (r.epic) p.set('epic', r.epic);
   if (r.issue) p.set('issue', r.issue);
   const qs = p.toString();
   return `#/${r.view}${qs ? `?${qs}` : ''}`;

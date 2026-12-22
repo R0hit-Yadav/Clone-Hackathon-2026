@@ -4,33 +4,28 @@ import { createSeed } from './domain/seed';
 import type { StatusId, ViewMode } from './domain/types';
 import { useHotkeys } from './hooks/useHotkeys';
 import { useRoute } from './hooks/useRoute';
-import { activeFilterCount, filterIssues, groupByStatus, visualOrder } from './store/selectors';
+import { activeFilterCount, filterIssues, flatten, groupByStatus, sortIssues } from './store/selectors';
 import { store, useData, useWorkspace } from './store/workspaceStore';
 import { initialUI, PREFS_KEY, uiReducer, UIContext, type PickerField, type UIContextValue } from './ui';
-import { Board } from './components/Board';
-import { CommandPalette, type Command } from './components/CommandPalette';
-import { ConfirmDelete } from './components/ConfirmDelete';
-import { CreateIssueModal } from './components/CreateIssueModal';
+import { BoardView } from './components/BoardView';
 import { FieldPicker } from './components/FieldPicker';
-import { Icon, StatusIcon } from './components/icons';
-import { IssueDetail } from './components/IssueDetail';
-import { IssueList } from './components/IssueList';
-import { ShortcutsHelp } from './components/ShortcutsHelp';
-import { Sidebar } from './components/Sidebar';
-import { EmptyState, ListSkeleton } from './components/states';
-import { Toasts } from './components/Toasts';
-import { Toolbar } from './components/Toolbar';
-import { Kbd } from './components/Kbd';
+import { Icon, PriorityIcon, TypeIcon } from './components/icons';
+import { IssueView } from './components/IssueView';
+import { ListView } from './components/ListView';
+import { CommandPalette, ConfirmDelete, CreateIssueDialog, Flags, ShortcutsHelp, type Command } from './components/overlays';
+import { FilterBar, ProjectHeader, Sidebar, TopNav } from './components/Shell';
+import { EmptyState, ViewSkeleton } from './components/states';
+import { SummaryView } from './components/SummaryView';
 
 /** Simulated first-load latency so the skeleton state is visible in the demo. */
-const DEMO_HYDRATION_MS = 450;
+const DEMO_HYDRATION_MS = 500;
 
 export default function App() {
   const data = useData();
   const ready = useWorkspace((s) => s.ready);
   const { route, navigate } = useRoute();
   const [ui, dispatchUI] = useReducer(uiReducer, undefined, initialUI);
-  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'dark');
+  const [theme, setTheme] = useState(() => document.documentElement.dataset.theme ?? 'light');
   const searchRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => { const t = setTimeout(() => store.markReady(), DEMO_HYDRATION_MS); return () => clearTimeout(t); }, []);
@@ -39,14 +34,14 @@ export default function App() {
     try { localStorage.setItem('tracklane:theme', theme); } catch { /* ignore */ }
   }, [theme]);
   useEffect(() => {
-    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ sort: ui.sort, showEmptyGroups: ui.showEmptyGroups })); } catch { /* ignore */ }
-  }, [ui.sort, ui.showEmptyGroups]);
+    try { localStorage.setItem(PREFS_KEY, JSON.stringify({ sort: ui.sort, sidebarCollapsed: ui.sidebarCollapsed })); } catch { /* ignore */ }
+  }, [ui.sort, ui.sidebarCollapsed]);
 
-  // Project scope comes from the URL so it is shareable.
-  const filters = useMemo(() => ({ ...ui.filters, projectId: route.project }), [ui.filters, route.project]);
+  const filters = useMemo(() => ({ ...ui.filters, epicId: route.epic }), [ui.filters, route.epic]);
   const visible = useMemo(() => filterIssues(data, filters), [data, filters]);
-  const groups = useMemo(() => groupByStatus(visible, ui.sort, route.view === 'list' && !ui.showEmptyGroups), [visible, ui.sort, ui.showEmptyGroups, route.view]);
-  const order = useMemo(() => visualOrder(groups), [groups]);
+  const groups = useMemo(() => groupByStatus(visible), [visible]);
+  const sorted = useMemo(() => sortIssues(visible, ui.sort, data), [visible, ui.sort, data]);
+  const order = useMemo(() => (route.view === 'list' ? sorted.map((i) => i.id) : flatten(groups)), [route.view, sorted, groups]);
 
   const openIssueId = useMemo(() => {
     if (!route.issue) return null;
@@ -54,184 +49,197 @@ export default function App() {
     return Object.values(data.issues).find((i) => i.number === n)?.id ?? `missing:${route.issue}`;
   }, [route.issue, data]);
 
-  // Drop selections/focus that no longer exist (deleted, filtered out).
   useEffect(() => {
     const vis = new Set(order);
     if (ui.selected.some((id) => !vis.has(id))) dispatchUI({ type: 'select/set', ids: ui.selected.filter((id) => vis.has(id)) });
-    if (ui.focusedId && !vis.has(ui.focusedId)) dispatchUI({ type: 'focus', id: order[0] ?? null });
+    if (ui.focusedId && !vis.has(ui.focusedId)) dispatchUI({ type: 'focus', id: null });
   }, [order]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Page title reflects context (useful for history and screen readers).
+  useEffect(() => {
+    const i = openIssueId ? data.issues[openIssueId] : null;
+    document.title = i ? `[${data.projectKey}-${i.number}] ${i.title} · Tracklane` : `${route.view[0].toUpperCase()}${route.view.slice(1)} · ${data.projectName} · Tracklane`;
+  }, [openIssueId, route.view, data]);
 
   const openIssue = useCallback((id: string | null) => {
     if (!id) { navigate({ issue: null }); return; }
-    const i = store.data().issues[id];
-    if (i) { dispatchUI({ type: 'focus', id }); navigate({ issue: `${store.data().teamKey}-${i.number}` }); }
+    const d = store.data();
+    const i = d.issues[id];
+    if (i) { dispatchUI({ type: 'focus', id }); navigate({ issue: `${d.projectKey}-${i.number}` }, !!new URLSearchParams(location.hash.split('?')[1]).get('issue')); }
   }, [navigate]);
 
   const targetIds = useCallback(() => {
-    if (ui.selected.length) return ui.selected;
     if (openIssueId && !openIssueId.startsWith('missing:')) return [openIssueId];
+    if (ui.selected.length) return ui.selected;
     return ui.focusedId ? [ui.focusedId] : [];
   }, [ui.selected, ui.focusedId, openIssueId]);
 
   const openPicker = useCallback((field: PickerField, ids?: string[], anchorEl?: HTMLElement | null) => {
     const t = ids ?? targetIds();
-    if (!t.length) { store.toast('Focus an issue first (J/K) or select some with X.'); return; }
+    if (!t.length) { store.flag('Select an issue first', { body: 'Hover an issue or move with J / K, then try again.' }, 3500); return; }
     const r = anchorEl?.getBoundingClientRect();
-    dispatchUI({ type: 'overlay', overlay: { kind: 'picker', field, ids: t, anchor: r ? { x: r.left, y: r.bottom + 6 } : undefined } });
+    dispatchUI({ type: 'overlay', overlay: { kind: 'picker', field, ids: t, anchor: r ? { x: r.left, y: r.bottom + 4 } : undefined } });
   }, [targetIds]);
 
   const deleteNow = useCallback((ids: string[]) => {
     const d = store.data();
-    const n = ids.length;
-    const label = n === 1 ? `${d.teamKey}-${d.issues[ids[0]]?.number}` : `${n} issues`;
+    const label = ids.length === 1 ? `${d.projectKey}-${d.issues[ids[0]]?.number}` : `${ids.length} issues`;
     if (store.dispatch({ type: 'issue/delete', ids }, `Delete ${label}`)) {
       dispatchUI({ type: 'select/set', ids: [] });
       if (openIssueId && ids.includes(openIssueId)) navigate({ issue: null }, true);
-      store.toast(`Deleted ${label}`, { action: { label: 'Undo', run: store.undo } }, 6000);
+      store.flag(`${label} deleted`, { action: { label: 'Undo', run: store.undo } }, 6000);
     }
   }, [openIssueId, navigate]);
   const requestDelete = useCallback((ids: string[]) => { if (ids.length) dispatchUI({ type: 'overlay', overlay: { kind: 'confirm-delete', ids } }); }, []);
 
   const ctx: UIContextValue = useMemo(() => ({ ui, dispatchUI, targetIds, openIssue, openPicker, requestDelete }), [ui, targetIds, openIssue, openPicker, requestDelete]);
 
-  const setView = (view: ViewMode) => navigate({ view });
+  const setView = (view: ViewMode) => navigate({ view, issue: null });
   const moveFocus = (delta: number) => {
     if (!order.length) return;
-    const idx = ui.focusedId ? order.indexOf(ui.focusedId) : -1;
+    const cur = openIssueId ?? ui.focusedId;
+    const idx = cur ? order.indexOf(cur) : -1;
     const next = order[Math.max(0, Math.min(order.length - 1, idx === -1 ? (delta > 0 ? 0 : order.length - 1) : idx + delta))];
     dispatchUI({ type: 'focus', id: next });
     if (openIssueId) openIssue(next);
   };
   const shiftStatus = (dir: 1 | -1) => {
     const ids = targetIds();
-    if (!ids.length) return;
-    const d = store.data();
-    const cur = d.issues[ids[0]];
-    const idx = STATUSES.findIndex((s) => s.id === cur.status);
-    const next = STATUSES[idx + dir];
-    if (!next) return;
-    store.dispatch({ type: 'issue/update', ids, patch: { status: next.id as StatusId }, now: Date.now() }, `Status → ${next.name}`);
+    const cur = ids.length ? store.data().issues[ids[0]] : null;
+    if (!cur) return;
+    const next = STATUSES[STATUSES.findIndex((s) => s.id === cur.status) + dir];
+    if (next) store.dispatch({ type: 'issue/update', ids, patch: { status: next.id as StatusId }, now: Date.now() }, `Status → ${next.name}`);
   };
+  const assignToMe = () => {
+    const ids = targetIds();
+    if (!ids.length) return;
+    if (store.dispatch({ type: 'issue/update', ids, patch: { assigneeId: store.data().currentUserId }, now: Date.now() }, 'Assign to me')) store.flag('Assigned to you', { tone: 'success' }, 2500);
+  };
+  const toggleTheme = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'));
+  const resetDemo = () => { store.resetDemo(createSeed()); store.flag('Demo data restored', { action: { label: 'Undo', run: store.undo } }); };
 
-  const overlayOpen = ui.overlay !== null;
-  const noOverlay = () => !overlayOpen;
+  const noOverlay = () => ui.overlay === null;
+  const listOrBoard = () => noOverlay() && route.view !== 'summary';
 
   useHotkeys([
     { combo: 'mod+k', allowInInput: true, run: () => dispatchUI({ type: 'overlay', overlay: ui.overlay?.kind === 'palette' ? null : { kind: 'palette' } }) },
+    { combo: '.', when: noOverlay, run: () => dispatchUI({ type: 'overlay', overlay: { kind: 'palette' } }) },
     { combo: 'mod+z', when: noOverlay, run: () => store.undo() },
     { combo: 'mod+shift+z', when: noOverlay, run: () => store.redo() },
     { combo: 'mod+y', when: noOverlay, run: () => store.redo() },
     { combo: 'c', when: noOverlay, run: () => dispatchUI({ type: 'overlay', overlay: { kind: 'create' } }) },
-    { combo: '/', when: noOverlay, run: () => searchRef.current?.focus() },
+    { combo: '/', when: () => noOverlay() && !openIssueId, run: () => { if (route.view === 'summary') { setView('list'); setTimeout(() => searchRef.current?.focus(), 0); } else searchRef.current?.focus(); } },
     { combo: '?', when: noOverlay, run: () => dispatchUI({ type: 'overlay', overlay: { kind: 'help' } }) },
-    { combo: 'g l', when: noOverlay, run: () => setView('list') },
+    { combo: '[', when: noOverlay, run: () => dispatchUI({ type: 'sidebar', collapsed: !ui.sidebarCollapsed }) },
+    { combo: 'g s', when: noOverlay, run: () => setView('summary') },
     { combo: 'g b', when: noOverlay, run: () => setView('board') },
-    { combo: 'j', when: noOverlay, run: () => moveFocus(1) },
-    { combo: 'arrowdown', when: noOverlay, run: () => moveFocus(1) },
-    { combo: 'k', when: noOverlay, run: () => moveFocus(-1) },
-    { combo: 'arrowup', when: noOverlay, run: () => moveFocus(-1) },
-    { combo: 'enter', when: () => noOverlay() && !!ui.focusedId, run: () => openIssue(ui.focusedId) },
-    { combo: 'o', when: () => noOverlay() && !!ui.focusedId, run: () => openIssue(ui.focusedId) },
-    { combo: 'x', when: () => noOverlay() && !!ui.focusedId, run: () => dispatchUI({ type: 'select/toggle', id: ui.focusedId! }) },
-    { combo: 'mod+a', when: noOverlay, run: () => dispatchUI({ type: 'select/set', ids: order }) },
+    { combo: 'g l', when: noOverlay, run: () => setView('list') },
+    { combo: 'j', when: listOrBoard, run: () => moveFocus(1) },
+    { combo: 'k', when: listOrBoard, run: () => moveFocus(-1) },
+    { combo: 'arrowdown', when: () => listOrBoard() && !openIssueId, run: () => moveFocus(1) },
+    { combo: 'arrowup', when: () => listOrBoard() && !openIssueId, run: () => moveFocus(-1) },
+    { combo: 'enter', when: () => noOverlay() && !openIssueId && !!ui.focusedId, run: () => openIssue(ui.focusedId) },
+    { combo: 'o', when: () => noOverlay() && !openIssueId && !!ui.focusedId, run: () => openIssue(ui.focusedId) },
+    { combo: 'x', when: () => noOverlay() && !openIssueId && !!ui.focusedId, run: () => dispatchUI({ type: 'select/toggle', id: ui.focusedId! }) },
+    { combo: 'mod+a', when: () => listOrBoard() && !openIssueId, run: () => dispatchUI({ type: 'select/set', ids: order }) },
+    { combo: 'i', when: noOverlay, run: assignToMe },
+    { combo: 'a', when: noOverlay, run: () => openPicker('assignee') },
     { combo: 's', when: noOverlay, run: () => openPicker('status') },
     { combo: 'p', when: noOverlay, run: () => openPicker('priority') },
-    { combo: 'shift+p', when: noOverlay, run: () => openPicker('project') },
-    { combo: 'a', when: noOverlay, run: () => openPicker('assignee') },
     { combo: 'l', when: noOverlay, run: () => openPicker('labels') },
+    { combo: 'e', when: noOverlay, run: () => openPicker('epic') },
     { combo: 'shift+arrowright', when: noOverlay, run: () => shiftStatus(1) },
     { combo: 'shift+arrowleft', when: noOverlay, run: () => shiftStatus(-1) },
     { combo: 'mod+backspace', when: noOverlay, run: () => requestDelete(targetIds()) },
     { combo: 'delete', when: noOverlay, run: () => requestDelete(targetIds()) },
-    { combo: 'escape', when: noOverlay, run: () => {
-      if (openIssueId) navigate({ issue: null });
-      else if (ui.selected.length) dispatchUI({ type: 'select/set', ids: [] });
-      else if (ui.sidebarOpen) dispatchUI({ type: 'sidebar', open: false });
+    { combo: 'escape', when: () => noOverlay() && !openIssueId, run: () => {
+      if (ui.selected.length) dispatchUI({ type: 'select/set', ids: [] });
+      else if (ui.mobileNav) dispatchUI({ type: 'mobileNav', open: false });
     } },
   ]);
 
   const commands: Command[] = useMemo(() => [
-    { id: 'create', label: 'Create new issue', group: 'Issues', shortcut: 'c', icon: <Icon.Plus />, run: () => dispatchUI({ type: 'overlay', overlay: { kind: 'create' } }) },
-    { id: 'status', label: 'Change status…', group: 'Issues', shortcut: 's', icon: <StatusIcon status="in_progress" />, run: () => openPicker('status') },
-    { id: 'priority', label: 'Set priority…', group: 'Issues', shortcut: 'p', icon: <Icon.Sort />, run: () => openPicker('priority') },
-    { id: 'assign', label: 'Assign to…', group: 'Issues', shortcut: 'a', icon: <Icon.User />, run: () => openPicker('assignee') },
-    { id: 'labels', label: 'Toggle labels…', group: 'Issues', shortcut: 'l', icon: <Icon.Tag />, run: () => openPicker('labels') },
-    { id: 'delete', label: 'Delete issue(s)', group: 'Issues', shortcut: 'mod+backspace', icon: <Icon.Trash />, run: () => requestDelete(targetIds()) },
-    { id: 'list', label: 'Go to list view', group: 'Navigation', shortcut: 'g l', icon: <Icon.List />, run: () => setView('list') },
-    { id: 'board', label: 'Go to board view', group: 'Navigation', shortcut: 'g b', icon: <Icon.Board />, run: () => setView('board') },
-    ...store.data().projects.map((p) => ({ id: `proj:${p.id}`, label: `Open project: ${p.name}`, group: 'Navigation', icon: <span className="dot dot--square" style={{ background: p.color }} />, run: () => navigate({ project: p.id, issue: null }) })),
-    { id: 'all', label: 'Show all issues', group: 'Navigation', icon: <Icon.Inbox />, run: () => navigate({ project: null, issue: null }) },
+    { id: 'create', label: 'Create issue', group: 'Actions', shortcut: 'c', icon: <Icon.Plus />, run: () => dispatchUI({ type: 'overlay', overlay: { kind: 'create' } }) },
+    { id: 'mine', label: 'Assign to me', group: 'Actions', shortcut: 'i', icon: <Icon.User />, run: assignToMe },
+    { id: 'status', label: 'Transition status…', group: 'Actions', shortcut: 's', icon: <Icon.ChevronRight />, run: () => openPicker('status') },
+    { id: 'priority', label: 'Change priority…', group: 'Actions', shortcut: 'p', icon: <PriorityIcon priority={2} />, run: () => openPicker('priority') },
+    { id: 'labels', label: 'Edit labels…', group: 'Actions', shortcut: 'l', icon: <Icon.Tag />, run: () => openPicker('labels') },
+    { id: 'epic', label: 'Move to epic…', group: 'Actions', shortcut: 'e', icon: <Icon.Bolt />, run: () => openPicker('epic') },
+    { id: 'type', label: 'Change issue type…', group: 'Actions', icon: <TypeIcon type="story" />, run: () => openPicker('type') },
+    { id: 'delete', label: 'Delete issue', group: 'Actions', shortcut: 'mod+backspace', icon: <Icon.Trash />, run: () => requestDelete(targetIds()) },
+    { id: 'summary', label: 'Go to summary', group: 'Navigation', shortcut: 'g s', icon: <Icon.Summary />, run: () => setView('summary') },
+    { id: 'board', label: 'Go to board', group: 'Navigation', shortcut: 'g b', icon: <Icon.Board />, run: () => setView('board') },
+    { id: 'list', label: 'Go to list', group: 'Navigation', shortcut: 'g l', icon: <Icon.List />, run: () => setView('list') },
+    ...store.data().epics.map((e) => ({ id: `epic:${e.id}`, label: `Open epic: ${e.name}`, group: 'Navigation', icon: <span className="epic-swatch" style={{ background: e.color }} />, run: () => navigate({ epic: e.id, issue: null, view: route.view === 'summary' ? 'board' : route.view }) })),
+    { id: 'sidebar', label: ui.sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar', group: 'View', shortcut: '[', icon: <Icon.Sidebar />, run: () => dispatchUI({ type: 'sidebar', collapsed: !ui.sidebarCollapsed }) },
+    { id: 'theme', label: theme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme', group: 'View', icon: theme === 'dark' ? <Icon.Sun /> : <Icon.Moon />, run: toggleTheme },
+    { id: 'clear', label: 'Clear filters', group: 'View', icon: <Icon.Filter />, run: () => dispatchUI({ type: 'filters/clear' }) },
     { id: 'undo', label: 'Undo', group: 'Workspace', shortcut: 'mod+z', icon: <Icon.Undo />, run: store.undo },
     { id: 'redo', label: 'Redo', group: 'Workspace', shortcut: 'mod+shift+z', icon: <Icon.Redo />, run: store.redo },
-    { id: 'theme', label: `Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`, group: 'Workspace', icon: theme === 'dark' ? <Icon.Sun /> : <Icon.Moon />, run: () => setTheme(theme === 'dark' ? 'light' : 'dark') },
-    { id: 'clear', label: 'Clear filters', group: 'Workspace', icon: <Icon.Filter />, run: () => dispatchUI({ type: 'filters/clear' }) },
     { id: 'help', label: 'Keyboard shortcuts', group: 'Workspace', shortcut: '?', icon: <Icon.Keyboard />, run: () => dispatchUI({ type: 'overlay', overlay: { kind: 'help' } }) },
-    { id: 'reset', label: 'Reset demo workspace', group: 'Workspace', icon: <Icon.Reset />, keywords: 'seed restore', run: () => { store.resetDemo(createSeed()); store.toast('Demo workspace restored', { action: { label: 'Undo', run: store.undo } }); } },
-  ], [theme, openPicker, requestDelete, targetIds, navigate]); // eslint-disable-line react-hooks/exhaustive-deps
+    { id: 'reset', label: 'Reset demo data', group: 'Workspace', icon: <Icon.Reset />, keywords: 'seed restore', run: resetDemo },
+  ], [theme, ui.sidebarCollapsed, route.view, openPicker, requestDelete, targetIds, navigate]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const project = data.projects.find((p) => p.id === route.project);
-  const title = project ? project.name : route.view === 'board' ? 'Board' : 'All issues';
-  const totalIssues = Object.keys(data.issues).length;
-  const hasFilters = activeFilterCount({ ...ui.filters, projectId: null }) > 0 || !!ui.filters.query;
-  const idx = openIssueId ? order.indexOf(openIssueId) : -1;
+  const epic = data.epics.find((e) => e.id === route.epic) ?? null;
+  const hasFilters = activeFilterCount(ui.filters) > 0 || !!ui.filters.query;
   const closeOverlay = () => dispatchUI({ type: 'overlay', overlay: null });
+  const pos = openIssueId ? order.indexOf(openIssueId) : -1;
 
   let content: React.ReactNode;
-  if (!ready) content = <ListSkeleton />;
-  else if (totalIssues === 0) content = (
-    <EmptyState icon={<Icon.Inbox width={40} height={40} />} title="No issues yet" body="Create your first issue to start tracking work. Everything is saved in this browser."
-      action={<div className="empty__actions"><button className="btn btn--primary" onClick={() => dispatchUI({ type: 'overlay', overlay: { kind: 'create' } })}><Icon.Plus /> Create issue <Kbd combo="c" /></button>
-        <button className="btn btn--ghost" onClick={() => store.resetDemo(createSeed())}>Load demo data</button></div>} />
+  if (!ready) content = <ViewSkeleton view={route.view} />;
+  else if (route.view === 'summary') content = <SummaryView data={data} onOpen={openIssue} />;
+  else if (Object.keys(data.issues).length === 0) content = (
+    <EmptyState kind="board" title="Plan your first piece of work" body="Create an issue to get started. Everything you add is saved in this browser."
+      action={<><button className="btn btn--primary" onClick={() => dispatchUI({ type: 'overlay', overlay: { kind: 'create' } })}>Create issue</button><button className="btn btn--subtle" onClick={resetDemo}>Load demo data</button></>} />
   );
-  else if (visible.length === 0) content = (
-    <EmptyState icon={<Icon.Search width={40} height={40} />} title={hasFilters ? 'No issues match these filters' : 'Nothing in this project yet'}
-      body={hasFilters ? `Nothing matches${ui.filters.query ? ` “${ui.filters.query}”` : ''} with the current filters.` : 'Issues added to this project will appear here.'}
-      action={hasFilters ? <button className="btn btn--soft" onClick={() => dispatchUI({ type: 'filters/clear' })}>Clear filters</button>
-        : <button className="btn btn--primary" onClick={() => dispatchUI({ type: 'overlay', overlay: { kind: 'create' } })}><Icon.Plus /> New issue</button>} />
+  else if (visible.length === 0 && (hasFilters || epic)) content = (
+    <EmptyState kind="search" title="No issues match your search" body={hasFilters ? 'Try different keywords or remove some filters.' : 'This epic has no issues yet.'}
+      action={hasFilters ? <button className="btn btn--subtle" onClick={() => dispatchUI({ type: 'filters/clear' })}>Clear filters</button>
+        : <button className="btn btn--primary" onClick={() => dispatchUI({ type: 'overlay', overlay: { kind: 'create' } })}>Create issue</button>} />
   );
-  else content = route.view === 'board' ? <Board groups={groups} data={data} /> : <IssueList groups={groups} data={data} />;
+  else content = route.view === 'board' ? <BoardView groups={groups} data={data} epicId={route.epic} /> : <ListView issues={sorted} data={data} sort={ui.sort} epicId={route.epic} />;
 
   return (
     <UIContext.Provider value={ctx}>
-      <a href="#main" className="skip-link">Skip to issues</a>
-      <div className={`shell ${openIssueId ? 'has-detail' : ''}`}>
-        <Sidebar view={route.view} projectId={route.project} open={ui.sidebarOpen}
-          onNavigate={(view, p) => { navigate({ view, project: p, issue: null }); dispatchUI({ type: 'sidebar', open: false }); }}
-          onCreate={() => dispatchUI({ type: 'overlay', overlay: { kind: 'create' } })}
-          onSearch={() => { dispatchUI({ type: 'sidebar', open: false }); searchRef.current?.focus(); }}
-          onClose={() => dispatchUI({ type: 'sidebar', open: false })} />
-        <main className="main" id="main">
-          <Toolbar ref={searchRef} view={route.view} title={title} count={visible.length} onView={setView}
-            onMenu={() => dispatchUI({ type: 'sidebar', open: true })} onPalette={() => dispatchUI({ type: 'overlay', overlay: { kind: 'palette' } })}
-            onTheme={() => setTheme(theme === 'dark' ? 'light' : 'dark')} theme={theme} />
-          <div className={`content content--${route.view}`}>{content}</div>
-          {ui.selected.length > 0 && (
-            <div className="bulkbar" role="toolbar" aria-label="Bulk actions">
-              <span><strong>{ui.selected.length}</strong> selected</span>
-              <button className="btn btn--ghost" onClick={() => openPicker('status')}>Status <kbd className="kbd">S</kbd></button>
-              <button className="btn btn--ghost" onClick={() => openPicker('priority')}>Priority <kbd className="kbd">P</kbd></button>
-              <button className="btn btn--ghost hide-xs" onClick={() => openPicker('assignee')}>Assign <kbd className="kbd">A</kbd></button>
-              <button className="btn btn--ghost hide-xs" onClick={() => openPicker('labels')}>Labels <kbd className="kbd">L</kbd></button>
-              <button className="icon-btn" onClick={() => requestDelete(ui.selected)} aria-label="Delete selected"><Icon.Trash /></button>
-              <button className="icon-btn" onClick={() => dispatchUI({ type: 'select/set', ids: [] })} aria-label="Clear selection"><Icon.Close /></button>
-            </div>
-          )}
-        </main>
-        {openIssueId && (
-          <IssueDetail id={openIssueId} onClose={() => navigate({ issue: null })} onNavigate={openIssue}
-            neighbours={{ prev: idx > 0 ? order[idx - 1] : null, next: idx >= 0 && idx < order.length - 1 ? order[idx + 1] : null }} />
-        )}
+      <a href="#main" className="skip-link">Skip to content</a>
+      <div className="app">
+        <TopNav onCreate={() => dispatchUI({ type: 'overlay', overlay: { kind: 'create' } })} onPalette={() => dispatchUI({ type: 'overlay', overlay: { kind: 'palette' } })}
+          onHelp={() => dispatchUI({ type: 'overlay', overlay: { kind: 'help' } })} onTheme={toggleTheme} theme={theme}
+          onMenu={() => dispatchUI({ type: 'mobileNav', open: true })} onReset={resetDemo} />
+        <div className={`app__body ${ui.sidebarCollapsed ? 'is-collapsed' : ''}`}>
+          <Sidebar view={route.view} epicId={route.epic} collapsed={ui.sidebarCollapsed} mobileOpen={ui.mobileNav}
+            onNavigate={(view, e) => { navigate({ view, epic: e, issue: null }); dispatchUI({ type: 'mobileNav', open: false }); }}
+            onToggle={() => dispatchUI({ type: 'sidebar', collapsed: !ui.sidebarCollapsed })}
+            onCloseMobile={() => dispatchUI({ type: 'mobileNav', open: false })} />
+          <main className="main" id="main">
+            <ProjectHeader view={route.view} epicName={epic?.name ?? null} onView={setView} onClearEpic={() => navigate({ epic: null })} />
+            {route.view !== 'summary' && <FilterBar ref={searchRef} view={route.view} count={visible.length} />}
+            <div className={`content content--${route.view}`} key={route.view}>{content}</div>
+            {ui.selected.length > 0 && (
+              <div className="bulkbar" role="toolbar" aria-label="Bulk actions">
+                <span className="bulkbar__count">{ui.selected.length} selected</span>
+                <button className="btn btn--on-dark" onClick={() => openPicker('status')}>Transition</button>
+                <button className="btn btn--on-dark" onClick={() => openPicker('assignee')}>Assign</button>
+                <button className="btn btn--on-dark hide-xs" onClick={() => openPicker('priority')}>Priority</button>
+                <button className="btn btn--on-dark hide-xs" onClick={() => openPicker('labels')}>Labels</button>
+                <button className="btn btn--on-dark" onClick={() => requestDelete(ui.selected)}>Delete</button>
+                <button className="icon-btn icon-btn--on-dark" onClick={() => dispatchUI({ type: 'select/set', ids: [] })} aria-label="Clear selection"><Icon.Close /></button>
+              </div>
+            )}
+          </main>
+        </div>
       </div>
 
-      {ui.overlay?.kind === 'palette' && <CommandPalette commands={commands} onOpenIssue={(id) => openIssue(id)} onClose={closeOverlay} />}
+      {openIssueId && (
+        <IssueView key="issue" id={openIssueId} onClose={() => navigate({ issue: null })} onNavigate={openIssue}
+          neighbours={{ prev: pos > 0 ? order[pos - 1] : null, next: pos >= 0 && pos < order.length - 1 ? order[pos + 1] : null, pos: pos + 1, total: order.length }} />
+      )}
+      {ui.overlay?.kind === 'palette' && <CommandPalette commands={commands} onOpenIssue={openIssue} onClose={closeOverlay} />}
       {ui.overlay?.kind === 'help' && <ShortcutsHelp onClose={closeOverlay} />}
-      {ui.overlay?.kind === 'create' && <CreateIssueModal initialStatus={ui.overlay.status} projectId={route.project} onClose={closeOverlay} onCreated={(id) => { closeOverlay(); openIssue(id); }} />}
+      {ui.overlay?.kind === 'create' && <CreateIssueDialog initialStatus={ui.overlay.status} epicId={route.epic} onClose={closeOverlay} onCreated={(id) => { closeOverlay(); openIssue(id); }} />}
       {ui.overlay?.kind === 'picker' && <FieldPicker field={ui.overlay.field} ids={ui.overlay.ids} anchor={ui.overlay.anchor} onClose={closeOverlay} />}
       {ui.overlay?.kind === 'confirm-delete' && <ConfirmDelete ids={ui.overlay.ids} onConfirm={() => deleteNow((ui.overlay as { ids: string[] }).ids)} onClose={closeOverlay} />}
-      <Toasts />
-      <a className="clone-badge" href="../" title="About this build">
-        <span className="clone-badge__dot" /> Clone Hackathon 2026 build · educational replica
-      </a>
+      <Flags />
     </UIContext.Provider>
   );
 }
