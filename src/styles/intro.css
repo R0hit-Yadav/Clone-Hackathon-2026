@@ -1,0 +1,45 @@
+/* Logo intro. Lives outside the app tokens because the dossier page uses it too. */
+.intro { position: fixed; inset: 0; z-index: 2147483000; display: grid; place-items: center; cursor: pointer; }
+.intro.is-leaving { pointer-events: none; }
+.intro__bg { position: absolute; inset: 0; background: var(--intro-bg); }
+.intro__stage { position: relative; display: flex; align-items: center; gap: 22px; animation: intro-settle 1.8s cubic-bezier(.2, .8, .2, 1) both; }
+.intro__mark { width: 112px; height: auto; display: block; overflow: visible; }
+.intro__word {
+  display: flex; color: var(--intro-ink); letter-spacing: -.01em;
+  font: 700 58px/1 ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', Ubuntu, Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+}
+.intro__word span { display: inline-block; opacity: 0; transform: translateY(.32em); animation: intro-letter .44s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(1000ms + var(--i) * 34ms); }
+
+.intro path { stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; animation: intro-draw var(--dur, 500ms) var(--ease, cubic-bezier(.65, 0, .35, 1)) var(--d, 0ms) forwards; }
+.intro .tl-dot { transform-box: fill-box; transform-origin: center; transform: scale(0); animation: intro-pop .52s cubic-bezier(.34, 1.56, .64, 1) 1000ms forwards; }
+.intro .tl-glow { transform-box: fill-box; transform-origin: center; opacity: 0; animation: intro-glow 1.2s ease-out 1060ms forwards; }
+
+@keyframes intro-draw { 0% { opacity: 0; stroke-dashoffset: 1; } 1% { opacity: 1; } 100% { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes intro-pop { to { transform: scale(1); } }
+@keyframes intro-glow { 0% { opacity: 0; transform: scale(.3); } 35% { opacity: 1; transform: scale(1.5); } 100% { opacity: .9; transform: scale(1); } }
+@keyframes intro-letter { to { opacity: 1; transform: none; } }
+@keyframes intro-settle { from { transform: scale(.94); } to { transform: none; } }
+
+/* The deepest navy in the mark disappears on dark surfaces; lift it a little there. */
+[data-theme='dark'] .tl-deep { stop-color: #2b4f9e; }
+
+/* While the intro runs: no scrollbars; while it flies, the real header logo waits for the copy to land. */
+.is-intro body { overflow: hidden; }
+.is-intro-flying .topnav__brand > :not(.intro *),
+.is-intro-flying .brand > :not(.intro *) { visibility: hidden; }
+
+/* The page rises in underneath as the intro hands over. */
+.is-intro-reveal .app__body,
+.is-intro-reveal main.wrap { animation: intro-reveal .75s cubic-bezier(.2, .8, .2, 1) both; }
+.is-intro-reveal .topnav > :not(.topnav__brand),
+.is-intro-reveal .bar nav,
+.is-intro-reveal .bar .btn { animation: intro-fade .6s ease .25s both; }
+@keyframes intro-reveal { from { opacity: 0; transform: translateY(16px); } }
+@keyframes intro-fade { from { opacity: 0; } }
+
+@media (max-width: 600px) {
+  .intro__mark { width: 72px; }
+  .intro__word { font-size: 38px; }
+  .intro__stage { gap: 14px; }
+}
+@media print { .intro { display: none !important; } }

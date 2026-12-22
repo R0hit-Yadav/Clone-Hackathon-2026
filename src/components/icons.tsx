@@ -1,4 +1,6 @@
 import type { SVGProps } from 'react';
+import { useId, useMemo } from 'react';
+import { logoSvg } from '../brand';
 import type { IssueType, Priority } from '../domain/types';
 import { PRIORITY_BY_ID, TYPE_BY_ID } from '../domain/constants';
 
@@ -74,11 +76,7 @@ export function PriorityIcon({ priority, size = 16 }: { priority: Priority; size
 }
 
 export function Logo({ size = 24 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden>
-      <rect width="32" height="32" rx="7" fill="var(--brand)" />
-      <path d="M9 10.5h14M9 16h9M9 21.5h5" stroke="#fff" strokeWidth="2.8" strokeLinecap="round" />
-      <circle cx="22.5" cy="21.5" r="2.4" fill="#fff" />
-    </svg>
-  );
+  const id = 'lg' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  const html = useMemo(() => logoSvg(id), [id]);
+  return <span className="logo" style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: html }} />;
 }

@@ -58,7 +58,7 @@ export default function App() {
   // Page title reflects context (useful for history and screen readers).
   useEffect(() => {
     const i = openIssueId ? data.issues[openIssueId] : null;
-    document.title = i ? `[${data.projectKey}-${i.number}] ${i.title} · Tracklane` : `${route.view[0].toUpperCase()}${route.view.slice(1)} · ${data.projectName} · Tracklane`;
+    document.title = i ? `Tracklane | ${data.projectKey}-${i.number} ${i.title}` : `Tracklane | ${route.view[0].toUpperCase()}${route.view.slice(1)} · ${data.projectName}`;
   }, [openIssueId, route.view, data]);
 
   const openIssue = useCallback((id: string | null) => {
