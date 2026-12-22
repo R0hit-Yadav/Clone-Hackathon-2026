@@ -102,7 +102,7 @@ export function createWorkspaceStore(kv: KV | null = typeof window !== 'undefine
   };
 
   if (initial.kind === 'recovered') setTimeout(() => flag('We restored the demo workspace', { body: initial.reason, tone: 'warning' }, 10000), 0);
-  if (initial.kind === 'migrated') setTimeout(() => flag('Workspace upgraded', { body: `Your saved data was migrated from schema v${initial.from}.`, tone: 'success' }), 0);
+  if (initial.kind === 'migrated') setTimeout(() => flag(initial.refreshed ? 'New demo project loaded' : 'Workspace upgraded', { body: initial.refreshed ? 'The sample data has changed since your last visit. Your old workspace was backed up.' : `Your saved data was migrated from schema v${initial.from}.`, tone: 'success' }), 0);
 
   if (typeof window !== 'undefined') {
     window.addEventListener('storage', (e) => { if (e.key === STORAGE_KEY) api.adoptExternal(e.newValue); });

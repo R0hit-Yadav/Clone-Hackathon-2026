@@ -1,69 +1,71 @@
 import type { Activity, Comment, Issue, IssueType, Priority, StatusId, WorkspaceData } from './types';
 
 const members = [
-  { id: 'u_rohit', name: 'Rohit Yadav', initials: 'RY', color: '#1d7afc', role: 'Frontend Engineer' },
-  { id: 'u_priya', name: 'Priya Nair', initials: 'PN', color: '#c9372c', role: 'Product Manager' },
-  { id: 'u_daniel', name: 'Daniel Okoye', initials: 'DO', color: '#22a06b', role: 'Backend Engineer' },
-  { id: 'u_mei', name: 'Mei Tanaka', initials: 'MT', color: '#8f7ee7', role: 'Product Designer' },
-  { id: 'u_lucas', name: 'Lucas Ferreira', initials: 'LF', color: '#e2b203', role: 'QA Engineer' },
-  { id: 'u_aisha', name: 'Aisha Rahman', initials: 'AR', color: '#6cc3e0', role: 'Mobile Engineer' },
+  { id: 'u_rohit', name: 'Rohit Yadav', initials: 'RY', color: '#1d7afc', role: 'Software Engineer' },
+  { id: 'u_krina', name: 'Krina Limbachiya', initials: 'KL', color: '#c9372c', role: 'Project Manager' },
+  { id: 'u_dev', name: 'Dev Patel', initials: 'DP', color: '#22a06b', role: 'Senior Blockchain Developer' },
+  { id: 'u_khushi', name: 'Khushi Jani', initials: 'KJ', color: '#8f7ee7', role: 'QA Engineer' },
+  { id: 'u_yash', name: 'Yash Parekh', initials: 'YP', color: '#e2b203', role: 'DevOps Engineer' },
 ];
 
 const labels = [
   { id: 'l_frontend', name: 'frontend', color: '#1d7afc' },
   { id: 'l_backend', name: 'backend', color: '#22a06b' },
-  { id: 'l_mobile', name: 'mobile', color: '#6cc3e0' },
-  { id: 'l_design', name: 'design', color: '#8f7ee7' },
-  { id: 'l_debt', name: 'tech-debt', color: '#8590a2' },
-  { id: 'l_customer', name: 'customer-reported', color: '#c9372c' },
+  { id: 'l_chain', name: 'blockchain', color: '#6cc3e0' },
+  { id: 'l_devops', name: 'devops', color: '#8590a2' },
+  { id: 'l_learning', name: 'learning', color: '#8f7ee7' },
+  { id: 'l_customer', name: 'client-reported', color: '#c9372c' },
 ];
 
 const epics = [
-  { id: 'e_checkout', name: 'One-page checkout', color: '#8f7ee7' },
-  { id: 'e_payments', name: 'Wallet payments', color: '#22a06b' },
-  { id: 'e_tracking', name: 'Order tracking', color: '#e2b203' },
-  { id: 'e_a11y', name: 'Accessibility audit', color: '#1d7afc' },
+  { id: 'e_nodes', name: 'Blockchain node setup', color: '#6cc3e0' },
+  { id: 'e_payments', name: 'Wallet & UPI payments', color: '#22a06b' },
+  { id: 'e_support', name: 'Production support', color: '#e2b203' },
+  { id: 'e_training', name: 'Training & KT', color: '#8f7ee7' },
 ];
 
 // [title, type, status, priority, assignee, reporter, labels, epic, points, description]
 type Row = [string, IssueType, StatusId, Priority, string | null, string, string[], string | null, number | null, string];
 
 const rows: Row[] = [
-  ['Apple Pay button is cut off on Safari 17 when the cart has a coupon', 'bug', 'in_progress', 1, 'u_rohit', 'u_lucas', ['l_frontend', 'l_customer'], 'e_payments', 2,
-    'Steps to reproduce:\n1. Add any item and apply code SPRING10\n2. Open checkout in Safari 17.2 (macOS)\n3. The wallet row wraps and the Apple Pay button is clipped at 280px\n\nExpected: buttons stack below 360px container width.'],
-  ['Merge shipping and payment steps into a single page', 'story', 'in_progress', 2, 'u_rohit', 'u_priya', ['l_frontend', 'l_design'], 'e_checkout', 8,
-    'As a returning customer I want to enter shipping and payment on one screen so I can finish checkout faster.\n\nAcceptance criteria\n- Address and card sections are visible together on ≥ 1024px\n- Sections collapse to an accordion under 768px\n- Validation runs per section, not on submit only'],
-  ['Address autocomplete for the shipping form', 'story', 'todo', 3, 'u_mei', 'u_priya', ['l_frontend'], 'e_checkout', 5,
-    'Suggest addresses after 3 characters. Keyboard: ↑/↓ to move, Enter to pick, Esc to close. Manual entry must remain possible.'],
-  ['Promo code still accepted after its expiry date', 'bug', 'todo', 1, 'u_daniel', 'u_lucas', ['l_backend', 'l_customer'], 'e_checkout', 3,
-    'Code WINTER25 expired on 30 Nov but /api/cart/apply-promo still returns 200. Validate expiry server-side in UTC.'],
-  ['Add Google Pay on Android web', 'story', 'todo', 2, 'u_aisha', 'u_priya', ['l_mobile', 'l_frontend'], 'e_payments', 5, ''],
-  ['Order status timeline on the order details page', 'story', 'in_review', 3, 'u_mei', 'u_priya', ['l_design', 'l_frontend'], 'e_tracking', 5,
-    'Placed → Packed → Shipped → Out for delivery → Delivered, with timestamps. Show carrier link when available.'],
-  ['Carrier webhook retries create duplicate tracking events', 'bug', 'in_progress', 2, 'u_daniel', 'u_daniel', ['l_backend'], 'e_tracking', 3,
-    'Idempotency key is not persisted when the first attempt times out. Store event id before acknowledging.'],
-  ['Card number field does not announce errors to screen readers', 'bug', 'todo', 2, 'u_rohit', 'u_mei', ['l_frontend'], 'e_a11y', 2,
-    'Errors appear visually but aria-describedby is missing. VoiceOver reads nothing after an invalid number.'],
-  ['Focus is lost after closing the edit-address modal', 'bug', 'done', 3, 'u_rohit', 'u_lucas', ['l_frontend'], 'e_a11y', 1, ''],
-  ['Colour contrast of disabled buttons below 3:1', 'task', 'done', 4, 'u_mei', 'u_mei', ['l_design'], 'e_a11y', 1, ''],
-  ['Migrate cart service to the v3 pricing API', 'task', 'in_progress', 3, 'u_daniel', 'u_daniel', ['l_backend', 'l_debt'], null, 8,
-    'v2 is deprecated on 31 Jan. Feature flag: cart_pricing_v3. Roll out 5% → 50% → 100%.'],
-  ['Push notification when the order is out for delivery', 'story', 'todo', 3, 'u_aisha', 'u_priya', ['l_mobile'], 'e_tracking', 3, ''],
-  ['Remove legacy jQuery from the cart drawer', 'task', 'todo', 5, null, 'u_rohit', ['l_frontend', 'l_debt'], null, 3, ''],
-  ['Saved cards list shows expired cards first', 'bug', 'in_review', 3, 'u_rohit', 'u_lucas', ['l_frontend'], 'e_payments', 1, 'Sort by last used, expired cards last and greyed out.'],
-  ['Design empty state for “no orders yet”', 'task', 'done', 4, 'u_mei', 'u_priya', ['l_design'], 'e_tracking', 1, ''],
-  ['Keyboard trap inside the coupon tooltip', 'bug', 'in_review', 2, 'u_lucas', 'u_lucas', ['l_frontend'], 'e_a11y', 1, ''],
-  ['Write contract tests for the payments gateway', 'task', 'todo', 3, 'u_lucas', 'u_daniel', ['l_backend'], 'e_payments', 3, ''],
-  ['Estimated delivery date is off by one day across timezones', 'bug', 'todo', 2, 'u_daniel', 'u_priya', ['l_backend', 'l_customer'], 'e_tracking', 2,
-    'Customers in UTC−5 see Thursday instead of Friday. Compute in the warehouse timezone and format on the client.'],
-  ['Skeleton loaders for the order history list', 'task', 'done', 4, 'u_rohit', 'u_mei', ['l_frontend'], 'e_tracking', 1, ''],
-  ['Guest checkout: offer account creation after purchase', 'story', 'todo', 4, null, 'u_priya', ['l_frontend'], 'e_checkout', 3, ''],
-  ['3-D Secure challenge opens behind the iOS keyboard', 'bug', 'in_progress', 1, 'u_aisha', 'u_lucas', ['l_mobile', 'l_customer'], 'e_payments', 2, ''],
-  ['Reduce checkout bundle size below 180 kB', 'task', 'todo', 3, 'u_rohit', 'u_rohit', ['l_frontend', 'l_debt'], 'e_checkout', 5, 'Currently 241 kB gzip. Split the address autocomplete and lazy-load wallet SDKs.'],
-  ['Add “Reorder” button to past orders', 'story', 'done', 3, 'u_aisha', 'u_priya', ['l_mobile', 'l_frontend'], 'e_tracking', 3, ''],
-  ['Audit tab order on the payment step', 'task', 'done', 3, 'u_lucas', 'u_mei', ['l_frontend'], 'e_a11y', 2, ''],
-  ['Support split shipping for mixed-availability carts', 'story', 'todo', 4, null, 'u_priya', ['l_backend'], 'e_checkout', 13, ''],
-  ['Rate-limit the promo code endpoint', 'task', 'in_review', 2, 'u_daniel', 'u_daniel', ['l_backend'], 'e_checkout', 2, ''],
+  ['Wallet balance shows 0 MATIC on dashboard when our RPC node is lagging', 'bug', 'in_progress', 1, 'u_rohit', 'u_khushi', ['l_frontend', 'l_chain', 'l_customer'], 'e_payments', 2,
+    'Steps to reproduce:\n1. Login on UAT with the test user\n2. Open Wallet > Overview right after the Sunday deployment\n3. Balance shows 0 MATIC for around 20 minutes, then corrects itself\n\nExpected: show the last known balance with a “syncing” note instead of 0.'],
+  ['Set up Polygon full node on AWS Mumbai region (ap-south-1)', 'story', 'in_progress', 2, 'u_yash', 'u_krina', ['l_devops', 'l_chain'], 'e_nodes', 8,
+    'Client wants their own node instead of the paid RPC provider.\n\nAcceptance criteria\n- Node fully synced and reachable only from our VPC\n- Snapshot restore documented in Confluence\n- Monthly cost estimate shared with Krina before approval'],
+  ['Transaction history export to Excel for client finance team', 'story', 'todo', 3, 'u_dev', 'u_krina', ['l_frontend', 'l_backend'], 'e_payments', 5,
+    'Finance team does monthly reconciliation manually. Columns: date, txn hash, from, to, amount, gas fee, status. Max 10,000 rows per export.'],
+  ['UPI payment marked success in app but still pending in bank statement', 'bug', 'todo', 1, 'u_dev', 'u_khushi', ['l_backend', 'l_customer'], 'e_payments', 3,
+    'Reported by client support for 14 users since Monday. App shows success as soon as the intent returns, but the gateway callback has not arrived yet.'],
+  ['Learning: Solidity basics and ERC-20 token contract', 'task', 'todo', 3, 'u_rohit', 'u_krina', ['l_learning', 'l_chain'], 'e_training', 5,
+    'Complete the internal course before the next sprint. Deploy a sample ERC-20 on Amoy testnet and share the contract address in the team group.'],
+  ['Gas fee estimate screen as per new Figma from client', 'story', 'in_review', 3, 'u_rohit', 'u_krina', ['l_frontend'], 'e_payments', 5,
+    'Show slow / standard / fast options with time estimate. Refresh every 15 seconds. Figma link is in the sprint planning notes.'],
+  ['Node health check cron sends duplicate alerts on Teams channel', 'bug', 'in_progress', 2, 'u_yash', 'u_yash', ['l_devops'], 'e_nodes', 3,
+    'Every alert comes twice since the last scaling change. Looks like the cron is running on both pods.'],
+  ['Resend OTP button stays disabled after timer ends on Android Chrome', 'bug', 'todo', 2, 'u_rohit', 'u_khushi', ['l_frontend', 'l_customer'], 'e_support', 2,
+    'Timer reaches 00:00 but the button does not enable when the tab was in background. Reproducible on Android 13 / 14.'],
+  ['Fix SonarQube critical issues before code freeze', 'task', 'done', 3, 'u_rohit', 'u_krina', ['l_frontend'], 'e_support', 1, ''],
+  ['VAPT finding: stored XSS in admin remarks field', 'bug', 'done', 1, 'u_dev', 'u_khushi', ['l_backend', 'l_customer'], 'e_support', 2, ''],
+  ['Upgrade Geth node from 1.13 to 1.14 on staging', 'task', 'in_progress', 3, 'u_yash', 'u_dev', ['l_devops', 'l_chain'], 'e_nodes', 8,
+    'Take EBS snapshot first. Upgrade staging, run the regression suite for 48 hours, then plan production in the Saturday maintenance window.'],
+  ['KT session for new joiners on smart contract deployment flow', 'task', 'todo', 3, 'u_dev', 'u_krina', ['l_learning'], 'e_training', 3, ''],
+  ['Clean up unused npm packages from admin portal', 'task', 'todo', 5, null, 'u_rohit', ['l_frontend'], null, 3, ''],
+  ['Dashboard numbers not matching between web and mobile app', 'bug', 'in_review', 3, 'u_rohit', 'u_khushi', ['l_frontend', 'l_customer'], 'e_support', 1,
+    'Web counts transactions in IST, mobile in UTC. Both should use IST as per the client.'],
+  ['Prepare sprint demo for client call (Friday 11 AM IST)', 'task', 'done', 4, 'u_krina', 'u_krina', [], null, 1, ''],
+  ['Session timeout logs user out while a transaction is in progress', 'bug', 'in_review', 2, 'u_khushi', 'u_khushi', ['l_frontend'], 'e_payments', 1, ''],
+  ['Write test cases for wallet transfer flow in TestRail', 'task', 'todo', 3, 'u_khushi', 'u_krina', ['l_backend'], 'e_payments', 3, ''],
+  ['Block explorer link opens Etherscan instead of Polygonscan', 'bug', 'todo', 2, 'u_dev', 'u_khushi', ['l_frontend', 'l_customer'], 'e_payments', 2,
+    'Chain id check is missing in the explorer URL helper. Client noticed it during the demo.'],
+  ['Loader on transaction history list (client feedback)', 'task', 'done', 4, 'u_rohit', 'u_krina', ['l_frontend'], 'e_payments', 1, ''],
+  ['Hyperledger Fabric POC for supply chain prospect', 'story', 'todo', 4, null, 'u_krina', ['l_chain', 'l_learning'], 'e_training', 8, ''],
+  ['Contract deployment failing on Amoy testnet: nonce too low', 'bug', 'in_progress', 1, 'u_dev', 'u_yash', ['l_chain', 'l_customer'], 'e_nodes', 2, ''],
+  ['Reduce admin portal bundle size (Lighthouse score 54)', 'task', 'todo', 3, 'u_rohit', 'u_rohit', ['l_frontend'], null, 5,
+    'Main bundle is 1.2 MB. Lazy-load the charts library and the PDF export, remove moment.js.'],
+  ['Add Hindi and Gujarati language support in wallet app', 'story', 'done', 3, 'u_rohit', 'u_krina', ['l_frontend'], 'e_payments', 3, ''],
+  ['Grafana dashboard for node block height and peer count', 'task', 'done', 3, 'u_yash', 'u_dev', ['l_devops', 'l_chain'], 'e_nodes', 2, ''],
+  ['Archive node storage plan: 4 TB EBS vs self-hosted server', 'story', 'todo', 4, null, 'u_krina', ['l_devops'], 'e_nodes', 13, ''],
+  ['Rate-limit public RPC endpoint after 10x traffic spike', 'task', 'in_review', 2, 'u_yash', 'u_dev', ['l_devops', 'l_backend'], 'e_nodes', 2, ''],
 ];
 
 /** Deterministic seed so screenshots and tests are reproducible. */
@@ -93,18 +95,18 @@ export function createSeed(now = Date.UTC(2026, 11, 22, 9, 30, 0)): WorkspaceDat
   const c = (id: string, issueId: string, authorId: string, body: string, ago: number) => {
     comments[id] = { id, issueId, authorId, body, createdAt: now - ago, editedAt: null };
   };
-  c('cm_1', 'iss_001', 'u_lucas', 'Also reproducible on iPad Safari in split view. Screenshot attached in the QA channel.', 26 * hour);
-  c('cm_2', 'iss_001', 'u_rohit', 'Found it: the wallet row has a fixed min-width. Switching to a wrapping flex row with a 360px container query.', 5 * hour);
-  c('cm_3', 'iss_002', 'u_mei', 'Final layout is in the design file, page “Checkout v2 / desktop”. Accordion spec is on the mobile page.', 3 * day);
-  c('cm_4', 'iss_002', 'u_priya', 'Let’s keep the order summary sticky on desktop — it was the top request in the last survey.', 2 * day);
-  c('cm_5', 'iss_004', 'u_daniel', 'Confirmed. Expiry is compared in local server time. Fix is small, picking it up after the pricing migration.', 9 * hour);
-  c('cm_6', 'iss_007', 'u_daniel', 'Patch is up. Duplicate rate went from 2.1% to 0 on staging over 24h.', 4 * hour);
-  c('cm_7', 'iss_021', 'u_aisha', 'Only happens on iOS 17.1 with the custom keyboard extension. Moving the challenge into a sheet fixes it.', 7 * hour);
+  c('cm_1', 'iss_001', 'u_khushi', 'Reproducible on UAT also. Client raised it in the morning stand-up, they want an ETA by EOD.', 26 * hour);
+  c('cm_2', 'iss_001', 'u_rohit', 'Root cause: we read the balance from our own node, which is ~40 blocks behind after the restart. Falling back to the secondary RPC when lag is more than 10 blocks. PR raised, please review.', 5 * hour);
+  c('cm_3', 'iss_002', 'u_yash', 'Instance is up (m6i.2xlarge, 2 TB gp3). Snapshot sync is running, should catch up by tomorrow morning.', 3 * day);
+  c('cm_4', 'iss_002', 'u_krina', 'Please share the cost estimate before Thursday, I need to take approval from the client side.', 2 * day);
+  c('cm_5', 'iss_004', 'u_dev', 'Gateway callback is coming after our 30 sec timeout, so status never gets updated. Adding a reconciliation job every 5 min.', 9 * hour);
+  c('cm_6', 'iss_007', 'u_yash', 'Fixed. Cron was running on both pods, moved it to a single Kubernetes CronJob.', 4 * hour);
+  c('cm_7', 'iss_021', 'u_dev', 'Two Jenkins jobs were deploying in parallel. Added a lock, will verify on Amoy and update here.', 7 * hour);
 
   activity.sort((a, b) => a.at - b.at);
   return {
-    projectKey: 'HBR',
-    projectName: 'Harbor Checkout',
+    projectKey: 'SETU',
+    projectName: 'ChainSetu Platform',
     currentUserId: 'u_rohit',
     nextNumber: 101 + rows.length,
     issues, members, labels, epics, comments, activity,

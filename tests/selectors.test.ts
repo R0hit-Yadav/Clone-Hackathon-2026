@@ -7,15 +7,15 @@ const d = createSeed();
 
 describe('selectors', () => {
   it('exact issue key (or bare number) outranks title matches', () => {
-    expect(matchScore(d.issues.iss_004, 'HBR', 'hbr-104')).toBe(1000);
-    expect(matchScore(d.issues.iss_004, 'HBR', '104')).toBe(1000);
-    expect(matchScore(d.issues.iss_001, 'HBR', 'apple')).toBeLessThan(1000);
+    expect(matchScore(d.issues.iss_004, 'SETU', 'setu-104')).toBe(1000);
+    expect(matchScore(d.issues.iss_004, 'SETU', '104')).toBe(1000);
+    expect(matchScore(d.issues.iss_001, 'SETU', 'wallet')).toBeLessThan(1000);
   });
 
   it('AND-matches tokens and ignores accents', () => {
-    expect(filterIssues(d, { ...EMPTY_FILTERS, query: 'promo expiry' }).map((i) => i.id)).toEqual(['iss_004']);
-    expect(filterIssues(d, { ...EMPTY_FILTERS, query: 'promo zebra' })).toHaveLength(0);
-    expect(filterIssues(d, { ...EMPTY_FILTERS, query: 'prömo' }).length).toBeGreaterThan(0);
+    expect(filterIssues(d, { ...EMPTY_FILTERS, query: 'upi pending' }).map((i) => i.id)).toEqual(['iss_004']);
+    expect(filterIssues(d, { ...EMPTY_FILTERS, query: 'upi zebra' })).toHaveLength(0);
+    expect(filterIssues(d, { ...EMPTY_FILTERS, query: 'ÜPI' }).length).toBeGreaterThan(0);
   });
 
   it('combines filters including "only my issues" and unassigned', () => {

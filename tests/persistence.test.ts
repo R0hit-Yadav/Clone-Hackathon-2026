@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createSeed } from '../src/domain/seed';
-import { load, save, SCHEMA_VERSION, STORAGE_KEY, type KV } from '../src/store/persistence';
+import { load, migrate, save, SCHEMA_VERSION, STORAGE_KEY, type KV } from '../src/store/persistence';
 
 function mem(init: Record<string, string> = {}): KV & { map: Map<string, string> } {
   const map = new Map(Object.entries(init));
@@ -35,10 +35,9 @@ describe('persistence', () => {
     expect(kv.map.get(`${STORAGE_KEY}:corrupt-backup`)).toBe(raw);
   });
 
-  it('migrates v1 payloads all the way to v3', () => {
+  it('migrates v1 payloads step by step to the current shape', () => {
     const v1 = { teamKey: 'TRK', nextNumber: 2, members: [{ id: 'm1', name: 'A', initials: 'A', color: '#000' }], labels: [], issues: { a: { id: 'a', number: 1, title: 'x', description: '', status: 'backlog', priority: 0, assigneeId: null, label: 'l_bug', createdAt: 1, updatedAt: 1 } } };
-    const r = load(mem({ [STORAGE_KEY]: JSON.stringify({ schemaVersion: 1, savedAt: 1, data: v1 }) }));
-    expect(r.kind).toBe('migrated');
+    const r = { data: migrate(1, v1) };
     const i = r.data.issues.a;
     expect(i.labelIds).toEqual(['l_bug']);
     expect(i.sortOrder).toBe(1000);
@@ -51,10 +50,26 @@ describe('persistence', () => {
 
   it('migrates v2 payloads (canceled → done, projects → epics)', () => {
     const v2 = { teamKey: 'TRK', nextNumber: 2, members: [], labels: [], projects: [{ id: 'p1', name: 'Web', color: '#000' }], issues: { a: { id: 'a', number: 1, title: 'x', description: '', status: 'canceled', priority: 1, assigneeId: null, labelIds: [], projectId: 'p1', dueDate: null, sortOrder: 5, createdAt: 1, updatedAt: 1 } } };
-    const r = load(mem({ [STORAGE_KEY]: JSON.stringify({ schemaVersion: 2, savedAt: 1, data: v2 }) }));
-    expect(r.kind).toBe('migrated');
+    const r = { data: migrate(2, v2) };
     expect(r.data.issues.a).toMatchObject({ status: 'done', priority: 1, epicId: 'p1' });
     expect(r.data.epics[0].id).toBe('p1');
+  });
+
+  it('swaps an old demo project for the current demo and backs it up', () => {
+    const old = { ...createSeed(), projectKey: 'HBR' };
+    const raw = JSON.stringify({ schemaVersion: 3, savedAt: 1, data: old });
+    const kv = mem({ [STORAGE_KEY]: raw });
+    const r = load(kv);
+    expect(r).toMatchObject({ kind: 'migrated', from: 3, refreshed: true });
+    expect(r.data.projectKey).toBe('SETU');
+    expect(kv.map.get(`${STORAGE_KEY}:previous-demo`)).toBe(raw);
+  });
+
+  it('keeps a real v3 workspace as it is when upgrading', () => {
+    const mine = { ...createSeed(), projectKey: 'ACME' };
+    const r = load(mem({ [STORAGE_KEY]: JSON.stringify({ schemaVersion: 3, savedAt: 1, data: mine }) }));
+    expect(r.kind).toBe('migrated');
+    expect(r.data).toEqual(mine);
   });
 
   it('reports quota errors instead of throwing', () => {
