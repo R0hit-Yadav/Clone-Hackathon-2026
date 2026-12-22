@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="description" content="Tracklane: a clean-room Jira-style project tracker. A Clone Hackathon 2026 educational build." />
+    <link rel="icon" href="../favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <meta name="theme-color" content="#0c66e4" />
+    <title>Tracklane</title>
+    <script>
+      // Apply the stored theme before first paint to avoid a flash.
+      try {
+        var t = localStorage.getItem('tracklane:theme');
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.dataset.theme = t;
+      } catch (e) { document.documentElement.dataset.theme = 'light'; }
+    </script>
+    <script type="module" crossorigin src="/Clone-Hackathon-2026/assets/app-D3d0IFIN.js"></script>
+    <link rel="modulepreload" crossorigin href="/Clone-Hackathon-2026/assets/intro-D5AXuUxH.js">
+    <link rel="stylesheet" crossorigin href="/Clone-Hackathon-2026/assets/intro-DK3flkRi.css">
+    <link rel="stylesheet" crossorigin href="/Clone-Hackathon-2026/assets/app-CV0P0zNb.css">
+  </head>
+  <body>
+    <noscript>Tracklane needs JavaScript to run.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
