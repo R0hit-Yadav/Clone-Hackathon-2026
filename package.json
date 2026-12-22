@@ -1,0 +1,31 @@
+{
+  "name": "tracklane",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Tracklane \u2014 a clean-room issue-tracker replica built for Clone Hackathon 2026 (haX.baby).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "deploy": "bash scripts/deploy-pages.sh",
+    "pdf": "bash scripts/build-dossier-pdf.sh",
+    "e2e": "node scripts/e2e-smoke.mjs"
+  },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.33",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "puppeteer-core": "^23.11.1",
+    "typescript": "^5.9.3",
+    "vite": "^5.4.21",
+    "vitest": "^2.1.9"
+  }
+}
