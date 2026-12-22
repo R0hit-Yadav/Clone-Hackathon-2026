@@ -4,427 +4,406 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Round 1 Dossier · Rohit Yadav · Clone Hackathon 2026</title>
-<meta name="description" content="Clone Hackathon 2026 Round 1 dossier by Rohit Yadav (solo): replication architecture, 72-hour execution plan, live proof-of-work clone (Tracklane), stack and AI disclosure." />
+<meta name="description" content="Clone Hackathon 2026 Round 1 dossier by Rohit Yadav (solo). Tracklane, a clean-room replica of the Jira board, list, issue view and summary, plus the architecture and the 72-hour plan." />
 <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
 <style>
   :root {
-    --ink: #16171b; --ink-2: #4a4c55; --ink-3: #868892; --line: #e6e6ea; --soft: #f6f6f8; --card: #fff;
-    --accent: #5b5bd6; --accent-2: #3e8ef7; --ok: #30a46c; --warn: #f5a524; --bad: #e5484d;
-    --mono: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
-    --sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --ink: #172b4d; --ink-2: #44546f; --ink-3: #626f86; --line: #dcdfe4; --soft: #f7f8f9; --card: #fff;
+    --brand: #0c66e4; --brand-soft: #e9f2ff; --ok: #1f845a; --warn: #a54800;
+    --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans', Ubuntu, 'Helvetica Neue', sans-serif;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
-  body { margin: 0; font: 15px/1.6 var(--sans); color: var(--ink); background: #fbfbfc; -webkit-font-smoothing: antialiased; }
-  a { color: var(--accent); text-decoration: none; } a:hover { text-decoration: underline; }
-  h1, h2, h3, h4 { margin: 0; line-height: 1.2; letter-spacing: -.015em; }
+  body { margin: 0; font: 15px/1.6 var(--sans); color: var(--ink); background: #fff; -webkit-font-smoothing: antialiased; }
+  a { color: var(--brand); text-decoration: none; } a:hover { text-decoration: underline; }
+  h1, h2, h3 { margin: 0; line-height: 1.25; }
   p { margin: 0 0 10px; }
-  ul, ol { margin: 0 0 10px; padding-left: 20px; } li { margin: 3px 0; }
-  code, .mono { font-family: var(--mono); font-size: .88em; }
-  code { background: var(--soft); border: 1px solid var(--line); padding: 1px 5px; border-radius: 4px; }
-  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 28px; }
-  .eyebrow { font: 600 11px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  ul, ol { margin: 0 0 10px; padding-left: 20px; } li { margin: 4px 0; }
+  code { font-family: var(--mono); font-size: .86em; background: var(--soft); border: 1px solid var(--line); padding: 0 4px; border-radius: 3px; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 0 28px; }
   .muted { color: var(--ink-3); }
 
-  /* top bar */
-  .bar { position: sticky; top: 0; z-index: 10; background: rgba(251,251,252,.85); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .bar { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
   .bar .wrap { display: flex; align-items: center; gap: 18px; height: 56px; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--ink); }
-  .bar nav { display: flex; gap: 16px; margin-left: auto; font-size: 13px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); }
+  .bar nav { display: flex; gap: 18px; margin-left: auto; font-size: 14px; }
   .bar nav a { color: var(--ink-2); }
-  .btn { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 9px; font-weight: 600; font-size: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
-  .btn:hover { text-decoration: none; border-color: #cfd0d6; }
-  .btn--primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .btn--primary:hover { background: #4f4fc9; }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 4px; font-weight: 500; font-size: 14px; background: #f1f2f4; color: var(--ink); transition: background .12s; }
+  .btn:hover { text-decoration: none; background: #dcdfe4; }
+  .btn--primary { background: var(--brand); color: #fff; }
+  .btn--primary:hover { background: #0055cc; }
 
-  /* hero */
-  .hero { padding: 56px 0 28px; }
-  .hero h1 { font-size: 46px; font-weight: 800; margin: 14px 0 12px; }
-  .hero h1 span { color: var(--accent); }
-  .hero .lede { font-size: 18px; color: var(--ink-2); max-width: 760px; }
-  .meta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 26px 0 22px; }
-  .meta div { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
-  .meta b { display: block; font: 600 10px/1.4 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--accent); margin-bottom: 4px; }
-  .cta { display: flex; gap: 10px; flex-wrap: wrap; }
-  .shot { margin: 30px 0 0; border-radius: 14px; overflow: hidden; border: 1px solid #2a2b30; box-shadow: 0 24px 60px rgba(20,20,40,.18); background: #0f1011; }
+  .hero { padding: 48px 0 20px; }
+  .hero .kicker { font-size: 13px; color: var(--ink-3); }
+  .hero h1 { font-size: 40px; font-weight: 700; margin: 10px 0 14px; letter-spacing: -.01em; }
+  .hero .lede { font-size: 17px; color: var(--ink-2); max-width: 760px; }
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 8px; margin: 24px 0 20px; overflow: hidden; }
+  .facts div { padding: 12px 16px; border-left: 1px solid var(--line); font-size: 14px; }
+  .facts div:first-child { border-left: 0; }
+  .facts b { display: block; font-size: 12px; font-weight: 600; color: var(--ink-3); margin-bottom: 2px; }
+  .cta { display: flex; gap: 8px; flex-wrap: wrap; }
+  .shot { margin: 28px 0 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 8px 28px rgba(9,30,66,.12); }
   .shot img { display: block; width: 100%; height: auto; }
-  .caption { font-size: 12px; color: var(--ink-3); margin-top: 8px; text-align: center; }
+  .caption { font-size: 13px; color: var(--ink-3); margin-top: 8px; }
 
-  /* sections */
-  section.block { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 30px 32px; margin: 22px 0; }
-  .block > h2 { font-size: 24px; margin: 8px 0 6px; }
-  .block > .sub { color: var(--ink-2); margin-bottom: 18px; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .card { border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; background: var(--soft); }
+  section.block { padding: 36px 0 30px; border-top: 1px solid var(--line); }
+  .label { font-size: 13px; font-weight: 600; color: var(--brand); }
+  .block > h2 { font-size: 26px; margin: 6px 0 10px; letter-spacing: -.01em; }
+  .block > .sub { color: var(--ink-2); margin-bottom: 18px; max-width: 780px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .card { border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; background: var(--card); }
   .card h3 { font-size: 15px; margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
   .card p, .card li { font-size: 14px; color: var(--ink-2); }
-  .num { display: inline-grid; place-items: center; min-width: 30px; height: 22px; padding: 0 6px; border-radius: 6px; background: #eef0ff; color: var(--accent); font: 700 11px/1 var(--mono); }
-  .field { display: grid; grid-template-columns: 52px 1fr; gap: 14px; padding: 18px 0; border-top: 1px solid var(--line); }
-  .field:first-of-type { border-top: 0; padding-top: 4px; }
-  .field h3 { font-size: 17px; margin-bottom: 8px; }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin: 6px 0 4px; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; padding: 1px 6px; border-radius: 3px; background: var(--brand-soft); color: #0055cc; margin-right: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 4px; }
   th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-  th { font: 600 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); background: var(--soft); }
-  td:first-child { font-weight: 600; }
-  .pts { font: 800 28px/1 var(--sans); color: var(--accent); }
-  .pts small { font-size: 12px; font-weight: 600; }
-  pre.tree { background: #0f1011; color: #d9dae0; border-radius: 12px; padding: 16px 18px; font: 12.5px/1.55 var(--mono); overflow-x: auto; margin: 0; }
-  pre.tree .c { color: #7d808a; } pre.tree .k { color: #9b9bf2; } pre.tree .s { color: #7fd1b9; }
-  .kbd { display: inline-block; min-width: 20px; padding: 1px 6px; border: 1px solid #d6d7dd; border-bottom-width: 2px; border-radius: 5px; background: #fff; font: 600 11.5px/1.5 var(--mono); text-align: center; color: var(--ink-2); }
-  .timeline { display: grid; gap: 0; }
-  .tl { display: grid; grid-template-columns: 110px 1fr; gap: 16px; padding: 12px 0; border-top: 1px dashed var(--line); }
+  th { font-size: 12px; font-weight: 600; color: var(--ink-3); }
+  td:first-child { font-weight: 600; white-space: nowrap; }
+  .pts { font-size: 24px; font-weight: 700; color: var(--brand); }
+  pre.tree { background: #f7f8f9; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; font: 12.5px/1.6 var(--mono); overflow-x: auto; margin: 0; }
+  pre.tree .c { color: #6b778c; } pre.tree .k { color: #0055cc; } pre.tree .s { color: #216e4e; }
+  .kbd { display: inline-block; min-width: 20px; padding: 0 5px; border: 1px solid #c1c7d0; border-bottom-width: 2px; border-radius: 3px; background: #fff; font: 600 11.5px/1.6 var(--mono); text-align: center; color: var(--ink-2); }
+  .tl { display: grid; grid-template-columns: 90px 1fr; gap: 14px; padding: 10px 0; border-top: 1px solid var(--line); }
   .tl:first-child { border-top: 0; }
-  .tl b { font: 700 12px/1.4 var(--mono); color: var(--accent); }
+  .tl b { font: 600 13px/1.5 var(--mono); color: var(--ink-3); }
   .tl p { margin: 0; font-size: 14px; color: var(--ink-2); }
   .tl strong { color: var(--ink); }
-  .proof { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-  .proof .card { background: var(--card); }
-  .proof .tag { display: inline-block; font: 600 10.5px/1 var(--mono); padding: 4px 6px; border-radius: 5px; background: #eef0ff; color: var(--accent); margin-right: 4px; }
-  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .shots figure { margin: 0; }
-  .shots img { width: 100%; border-radius: 10px; border: 1px solid #2a2b30; display: block; }
-  .shots figcaption { font-size: 12px; color: var(--ink-3); margin-top: 6px; }
-  .mobile-shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; max-width: 640px; margin: 14px auto 0; }
-  .mobile-shots img { width: 100%; border-radius: 16px; border: 1px solid #2a2b30; }
+  .shots img { width: 100%; border-radius: 6px; border: 1px solid var(--line); display: block; }
+  .shots figcaption { font-size: 13px; color: var(--ink-3); margin-top: 6px; }
+  .mobile-shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 20px 0 0; }
+  .mobile-shots img { width: 100%; border-radius: 10px; border: 1px solid var(--line); display: block; }
   .check { list-style: none; padding: 0; }
-  .check li { padding-left: 24px; position: relative; }
-  .check li::before { content: ''; position: absolute; left: 2px; top: 7px; width: 12px; height: 7px; border-left: 2px solid var(--ok); border-bottom: 2px solid var(--ok); transform: rotate(-45deg); }
-  .callout { border-left: 3px solid var(--accent); background: #f4f4ff; padding: 12px 16px; border-radius: 0 10px 10px 0; font-size: 14px; color: var(--ink-2); margin: 14px 0 0; }
-  footer { padding: 30px 0 60px; color: var(--ink-3); font-size: 13px; text-align: center; }
+  .check li { padding-left: 22px; position: relative; }
+  .check li::before { content: ''; position: absolute; left: 2px; top: 8px; width: 10px; height: 5px; border-left: 2px solid var(--ok); border-bottom: 2px solid var(--ok); transform: rotate(-45deg); }
+  .note { border-left: 3px solid var(--brand); background: var(--brand-soft); padding: 12px 16px; border-radius: 0 6px 6px 0; font-size: 14px; color: var(--ink-2); margin: 18px 0 0; }
+  footer { padding: 28px 0 56px; color: var(--ink-3); font-size: 13px; border-top: 1px solid var(--line); }
 
   @media screen and (max-width: 820px) {
-    .hero h1 { font-size: 32px; } .meta { grid-template-columns: 1fr 1fr; }
-    .grid2, .grid3, .proof, .shots { grid-template-columns: 1fr; }
-    section.block { padding: 22px 18px; } .bar nav { display: none; }
-    .field { grid-template-columns: 1fr; gap: 6px; } .tl { grid-template-columns: 1fr; gap: 4px; }
+    .hero h1 { font-size: 30px; } .facts { grid-template-columns: 1fr 1fr; }
+    .facts div:nth-child(3) { border-left: 0; } .facts div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .grid2, .grid3, .shots { grid-template-columns: 1fr; } .mobile-shots { grid-template-columns: 1fr 1fr; }
+    .bar nav { display: none; } .tl { grid-template-columns: 1fr; gap: 2px; }
   }
 
-  /* ---- Print / PDF ---- */
   @page { size: A4; margin: 14mm 12mm; }
   @media print {
-    body { background: #fff; font-size: 11.5px; }
+    body { font-size: 11.5px; }
     .bar, .cta, .noprint { display: none !important; }
     .wrap { max-width: none; padding: 0; }
-    .hero { padding: 0 0 8px; } .hero h1 { font-size: 30px; } .hero .lede { font-size: 13.5px; }
-    .meta { margin: 14px 0 10px; }
-    section.block { border: 1px solid #e3e3e8; padding: 16px 18px; margin: 10px 0; break-inside: auto; }
+    .hero { padding: 0 0 6px; } .hero h1 { font-size: 26px; } .hero .lede { font-size: 13px; }
+    .facts { margin: 12px 0 8px; } .facts div { padding: 8px 10px; font-size: 11.5px; }
+    section.block { padding: 16px 0 10px; }
     .block > h2 { font-size: 18px; }
-    .card, .field, .tl, figure, tr, pre { break-inside: avoid; }
+    .card, .tl, figure, tr, pre, .note { break-inside: avoid; }
     .pagebreak { break-before: page; }
-    .shot { box-shadow: none; margin-top: 12px; }
-    a { color: var(--accent); }
-    pre.tree { font-size: 9px; white-space: pre-wrap; overflow: visible; padding: 12px; }
+    .shot { box-shadow: none; margin-top: 10px; }
+    pre.tree { font-size: 9px; white-space: pre-wrap; padding: 10px; }
     .block > h2, h3 { break-after: avoid; }
-    table { font-size: 11px; } th, td { padding: 6px 8px; }
-    .meta div, .card { padding: 10px 12px; }
-    .card p, .card li, .tl p { font-size: 11px; }
-    .shots { gap: 10px; } .mobile-shots { max-width: 480px; }
-    .field { padding: 10px 0; }
+    table { font-size: 11px; } th, td { padding: 5px 7px; }
+    .card { padding: 10px 12px; } .card p, .card li, .tl p, .note { font-size: 11px; }
+    .shots { gap: 10px; } .shots figcaption, .caption { font-size: 10.5px; }
+    .mobile-shots { max-width: 78%; margin: 10px auto 0; gap: 10px; break-inside: avoid; }
+    .label { break-after: avoid; }
   }
 </style>
 </head>
 <body>
 <header class="bar">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="./favicon.svg" width="22" height="22" alt="" /> Clone Hackathon 2026 · R1 Dossier</a>
+    <a class="brand" href="#top"><img src="./favicon.svg" width="22" height="22" alt="" /> Rohit Yadav · Round 1</a>
     <nav aria-label="Sections">
-      <a href="#reference">01 Reference</a><a href="#profile">02 Profile</a><a href="#proof">03 Proof</a><a href="#architecture">04 Architecture</a><a href="#stack">05 Stack &amp; AI</a><a href="#finale">72h plan</a>
+      <a href="#reference">Reference</a><a href="#profile">Profile</a><a href="#proof">Proof</a><a href="#architecture">Architecture</a><a href="#stack">Stack &amp; AI</a><a href="#finale">72h plan</a>
     </nav>
-    <a class="btn btn--primary" href="./app/">Open live demo →</a>
+    <a class="btn btn--primary" href="./app/">Open the app</a>
   </div>
 </header>
 
 <main class="wrap" id="top">
-  <!-- ================= HERO ================= -->
   <div class="hero">
-    <div class="eyebrow">haX.baby / Clone Hackathon 2026 · Round 1 · Idea Submission &amp; Builder Profile</div>
-    <h1>Replicating a modern issue tracker, <span>clean-room, keyboard-first, shipped.</span></h1>
-    <p class="lede">Round 1 asks for an architecture plan. I sent a plan <em>and</em> a working build. <strong>Tracklane</strong> is a clean-room replica of a flagship issue tracker (reference: <strong>Linear</strong>). I built it to prove the exact skills the Finale needs: pixel-level layout, a real state model, persistence, keyboard shortcuts and edge-case polish, all live, tested and open source.</p>
-    <div class="meta">
-      <div><b>Builder</b>Rohit Yadav, solo</div>
-      <div><b>Reference product</b>Linear (issue tracking)</div>
-      <div><b>Stack</b>React 18 · TypeScript · Vite</div>
-      <div><b>Status</b>Live · 22 unit + 18 E2E checks pass</div>
+    <div class="kicker">Clone Hackathon 2026 (haX.baby) · Round 1 · Idea submission and builder profile · solo entry</div>
+    <h1>Tracklane: a working replica of a Jira software project</h1>
+    <p class="lede">The brief asks for a plan. I wanted the plan to be checkable, so I also built the thing. Tracklane rebuilds the parts of Jira people use every day: the board, the list, the issue view and the project summary. Everything is written from scratch, the app runs in the browser, and the work is saved locally. This document explains how it is put together and how I would run the same process on the sealed target in the Finale.</p>
+    <div class="facts">
+      <div><b>Builder</b>Rohit Yadav (solo)</div>
+      <div><b>Reference product</b>Jira (software project)</div>
+      <div><b>Stack</b>React 18, TypeScript, Vite</div>
+      <div><b>Checks</b>27 unit, 29 browser</div>
     </div>
     <div class="cta">
-      <a class="btn btn--primary" href="./app/">Open the live replica</a>
-      <a class="btn" href="https://github.com/R0hit-Yadav/Clone-Hackathon-2026">Source on GitHub</a>
+      <a class="btn btn--primary" href="./app/">Open the live app</a>
+      <a class="btn" href="https://github.com/R0hit-Yadav/Clone-Hackathon-2026">Source code</a>
       <a class="btn" href="https://github.com/R0hit-Yadav">GitHub profile</a>
-      <a class="btn" href="./Round1-Dossier-Rohit-Yadav.pdf">Download PDF</a>
+      <a class="btn" href="./Round1-Dossier-Rohit-Yadav.pdf">PDF version</a>
     </div>
-    <p class="noprint muted" style="margin-top:14px;font-size:13px">Live demo: <a href="https://r0hit-yadav.github.io/Clone-Hackathon-2026/app/">r0hit-yadav.github.io/Clone-Hackathon-2026/app/</a> · Repo: <a href="https://github.com/R0hit-Yadav/Clone-Hackathon-2026">github.com/R0hit-Yadav/Clone-Hackathon-2026</a></p>
-    <figure class="shot"><img src="./screens/list.png" alt="Tracklane list view: issues grouped by status with priority, key, status, labels, project, date and assignee columns" /></figure>
-    <p class="caption">Tracklane list view (1440px, dark theme). Every pixel is hand-written CSS. No target assets, CSS or JS were copied.</p>
+    <p class="noprint muted" style="margin-top:12px;font-size:13px">App: <a href="https://r0hit-yadav.github.io/Clone-Hackathon-2026/app/">r0hit-yadav.github.io/Clone-Hackathon-2026/app/</a> · Repo: <a href="https://github.com/R0hit-Yadav/Clone-Hackathon-2026">github.com/R0hit-Yadav/Clone-Hackathon-2026</a></p>
+    <figure class="shot"><img src="./screens/board.png" alt="Tracklane board with To Do, In Progress, In Review and Done columns" /></figure>
+    <p class="caption">The board at 1440px. The project, people and tickets are made up. No Atlassian code, CSS, icons or fonts are used.</p>
   </div>
 
-  <!-- ================= AT A GLANCE / RUBRIC ================= -->
   <section class="block">
-    <div class="eyebrow">( 00 ) Where the 100 points are evidenced</div>
-    <h2>Rubric → evidence map</h2>
-    <p class="sub">Each judging category from the Round 1 brief, mapped to where it is proven, in this document and in running code.</p>
+    <div class="label">Scoring map</div>
+    <h2>Where each rubric category is covered</h2>
     <table>
-      <thead><tr><th style="width:64px">Pts</th><th style="width:170px">Category</th><th>Evidence</th></tr></thead>
+      <thead><tr><th style="width:56px">Pts</th><th style="width:180px">Category</th><th>Where to look</th></tr></thead>
       <tbody>
-        <tr><td class="pts">35</td><td>Architectural clarity</td><td>Component tree, data model, action/reducer catalogue, and the route and URL model (§04). The state core is pure and unit-tested: <code>src/store/reducer.ts</code>, <code>history.ts</code>, <code>selectors.ts</code>, <code>persistence.ts</code>.</td></tr>
-        <tr><td class="pts">35</td><td>Builder profile &amp; proof</td><td>The live Tracklane replica built for this round, plus earlier live, deployed work: a Solana dApp, a Rust/WASM game and a full-stack study platform (§03). Public commit history is on GitHub.</td></tr>
-        <tr><td class="pts">20</td><td>Edge-case thinking</td><td>Over 30 shortcuts, focus restoration and ARIA comboboxes, skeletons with zero layout shift, three kinds of empty state, inline validation, corrupt-storage recovery with a backup, quota handling, schema migration, cross-tab sync, and reduced motion (§04-C, §04-D).</td></tr>
-        <tr><td class="pts">10</td><td>Stack &amp; squad fit</td><td>A deliberately small toolchain with zero runtime deps beyond React. A solo role split across frontend craft and system logic, an hour-by-hour 72h plan, and an AI disclosure policy (§05, §06).</td></tr>
+        <tr><td class="pts">35</td><td>Architectural clarity</td><td>Section 04: the component tree, data model, action list, routing and layout plan. The store is plain TypeScript with no React in it, and it has its own tests (<code>src/store/</code>).</td></tr>
+        <tr><td class="pts">35</td><td>Builder profile &amp; proof</td><td>Section 03: Tracklane itself, plus earlier deployed projects. The full commit history is public.</td></tr>
+        <tr><td class="pts">20</td><td>Edge-case thinking</td><td>Section 04 D: loading, empty and error states, validation, storage failures, schema migration, a second tab editing at the same time, focus handling, touch drag and reduced motion.</td></tr>
+        <tr><td class="pts">10</td><td>Stack &amp; squad fit</td><td>Sections 05 and 06: a small toolchain, the solo role split, an hour-by-hour Finale plan and the AI disclosure.</td></tr>
       </tbody>
     </table>
   </section>
 
-  <!-- ================= 01 REFERENCE ================= -->
   <section class="block" id="reference">
-    <div class="eyebrow">( 01 ) Idea / replication proposal title &amp; reference product</div>
-    <h2>“Tracklane”: dissecting Linear, the keyboard-first issue tracker</h2>
-    <p class="sub">I chose Linear because it is the hardest kind of app to clone convincingly. Its quality is all in <em>feel</em>: density, speed, keyboard flow and state that never loses work. Those are the same parity dimensions the Finale scores: layout grid, type scale, motion curves, app state and edge cases.</p>
-    <h3 style="font-size:15px;margin:4px 0 10px">Six core interactive behaviours studied and rebuilt</h3>
+    <div class="label">01 · Proposal title and reference product</div>
+    <h2>Tracklane, a clean-room study of Jira</h2>
+    <p class="sub">Jira is a good test because most of its value is in small details: how a card lifts when you drag it, what the board does with the other cards, how an issue opens over the board without losing your place, and how every field edits in place. Getting those right covers most of what the Finale checks: layout, type, motion, state and edge cases.</p>
     <div class="grid3">
-      <div class="card"><h3><span class="num">B1</span> Grouped list</h3><p>Issues grouped by workflow status with sticky group headers, 40px dense rows and inline-editable priority, status and assignee. <span class="kbd">J</span>/<span class="kbd">K</span> moves a focus cursor.</p></div>
-      <div class="card"><h3><span class="num">B2</span> Kanban board</h3><p>The same data as columns. Drag &amp; drop with an insertion line and fractional ordering. <span class="kbd">⇧</span><span class="kbd">←</span>/<span class="kbd">→</span> is the keyboard equivalent.</p></div>
-      <div class="card"><h3><span class="num">B3</span> Command palette</h3><p><span class="kbd">⌘</span><span class="kbd">K</span> runs every action and jumps to any issue by key or title, in grouped results with shortcut hints.</p></div>
-      <div class="card"><h3><span class="num">B4</span> Contextual pickers</h3><p><span class="kbd">S</span> <span class="kbd">P</span> <span class="kbd">A</span> <span class="kbd">L</span> open type-to-filter menus with digit shortcuts. They act on the focused issue <em>or</em> the whole selection (bulk).</p></div>
-      <div class="card"><h3><span class="num">B5</span> Composer &amp; detail</h3><p><span class="kbd">C</span> opens a modal with inline validation and a draft that survives reloads. The detail drawer saves edits live, with deep-linkable URLs.</p></div>
-      <div class="card"><h3><span class="num">B6</span> Undo everywhere</h3><p><span class="kbd">⌘</span><span class="kbd">Z</span> / <span class="kbd">⌘</span><span class="kbd">⇧</span><span class="kbd">Z</span> for every mutation. Rapid typing coalesces into one step. Destructive actions show an Undo toast.</p></div>
+      <div class="card"><h3>Board</h3><p>Four status columns with issue and point counts. Drag a card with mouse or touch: it tilts slightly, a gap opens where it will land, and the other cards slide out of the way. Inline “Create” at the bottom of each column. <span class="kbd">Shift</span>+<span class="kbd">←</span>/<span class="kbd">→</span> moves the focused card from the keyboard.</p></div>
+      <div class="card"><h3>List</h3><p>A sortable table with type, key, summary, status, assignee, priority, points, due date and updated time. Status, assignee and priority edit right in the row. Checkboxes and select-all open a bulk bar to transition, assign, prioritise, label or delete.</p></div>
+      <div class="card"><h3>Issue view</h3><p>Opens as a dialog over the current view, with a shareable URL. The summary and description edit in place. Details panel, comments with edit and delete, and a history tab that records every field change with old and new values.</p></div>
+      <div class="card"><h3>Summary</h3><p>A project overview: counts for the last seven days, a status donut, recent activity, a priority chart, types of work and team workload. Clicking a person filters the board to their issues.</p></div>
+      <div class="card"><h3>Create issue</h3><p>Opens with <span class="kbd">C</span>. Type, status, summary, description, assignee, priority, labels, epic, points and due date. Validation is shown inline, the draft is kept if you close the dialog by mistake, and “Create another” keeps the form open.</p></div>
+      <div class="card"><h3>Search, filters, undo</h3><p>Board search, an avatar row to filter by person, “Only my issues”, filters by type, priority, label and epic, and a command menu on <span class="kbd">Ctrl</span>+<span class="kbd">K</span>. Every change can be undone and redone.</p></div>
     </div>
   </section>
 
-  <!-- ================= 02 PROFILE ================= -->
   <section class="block" id="profile">
-    <div class="eyebrow">( 02 ) GitHub profile / portfolio (required for shortlisting)</div>
-    <h2>Builder: Rohit Yadav (solo entry)</h2>
+    <div class="label">02 · GitHub profile</div>
+    <h2>Rohit Yadav, solo</h2>
     <div class="grid2">
       <div class="card">
         <h3>Links</h3>
         <ul>
-          <li>GitHub: <a href="https://github.com/R0hit-Yadav">github.com/R0hit-Yadav</a> (37 public repos)</li>
-          <li>This round's code: <a href="https://github.com/R0hit-Yadav/Clone-Hackathon-2026">R0hit-Yadav/Clone-Hackathon-2026</a></li>
-          <li>Live replica: <a href="https://r0hit-yadav.github.io/Clone-Hackathon-2026/app/">r0hit-yadav.github.io/Clone-Hackathon-2026/app/</a></li>
+          <li>GitHub: <a href="https://github.com/R0hit-Yadav">github.com/R0hit-Yadav</a></li>
+          <li>This round: <a href="https://github.com/R0hit-Yadav/Clone-Hackathon-2026">R0hit-Yadav/Clone-Hackathon-2026</a></li>
+          <li>Live app: <a href="https://r0hit-yadav.github.io/Clone-Hackathon-2026/app/">r0hit-yadav.github.io/Clone-Hackathon-2026/app/</a></li>
         </ul>
       </div>
       <div class="card">
-        <h3>Profile in one paragraph</h3>
-        <p>Computer Engineering student and product builder from Ahmedabad. I ship across the stack: React/TypeScript frontends, Node and Python services, Rust (CLI, WASM games, Solana and Soroban contracts) and Postgres/Supabase. I am a repeat hackathon builder: MIT Bitcoin 2025, IIT Kanpur 2025, AMD 2025, Odoo Combat 2024, Hackovate 2025 and Kalpa 2026.</p>
+        <h3>About me</h3>
+        <p>Computer Engineering student in Ahmedabad. I work across the stack: React and TypeScript on the front end, Node and Python services, Rust (CLIs, WASM games, Solana and Soroban contracts) and Postgres/Supabase. Recent hackathons: MIT Bitcoin 2025, IIT Kanpur 2025, AMD 2025, Odoo Combat 2024, Hackovate 2025 and Kalpa 2026.</p>
       </div>
     </div>
   </section>
 
-  <!-- ================= 03 PROOF ================= -->
   <section class="block" id="proof">
-    <div class="eyebrow">( 03 ) Best past live work (strongly recommended)</div>
-    <h2>Shipped proof: live and public</h2>
-    <p class="sub">The brief says depth and polish beat project count. These are my most finished works, newest first.</p>
-    <div class="proof">
+    <div class="label">03 · Past live work</div>
+    <h2>Things I have shipped</h2>
+    <p class="sub">A few finished projects rather than a long list, newest first.</p>
+    <div class="grid3">
       <div class="card">
-        <h3>Tracklane (this round)</h3>
-        <p><span class="tag">React</span><span class="tag">TS</span><span class="tag">Vite</span></p>
-        <p>A complete issue-tracker replica: list and board, a command palette, over 30 shortcuts, undo/redo, persistence with migrations and cross-tab sync, responsive down to 390px, and two themes.</p>
-        <p><a href="https://r0hit-yadav.github.io/Clone-Hackathon-2026/app/">Live demo</a> · <a href="https://github.com/R0hit-Yadav/Clone-Hackathon-2026">Repo</a></p>
+        <h3>Tracklane</h3>
+        <p><span class="tag">React</span><span class="tag">TypeScript</span></p>
+        <p>This round's build: board, list, issue view, summary, comments, history, undo, saved work with migrations, sync between tabs, light and dark themes, and layouts down to 390px.</p>
+        <p><a href="https://r0hit-yadav.github.io/Clone-Hackathon-2026/app/">Live</a> · <a href="https://github.com/R0hit-Yadav/Clone-Hackathon-2026">Repo</a></p>
       </div>
       <div class="card">
-        <h3>FocusLock: CA study platform</h3>
+        <h3>FocusLock</h3>
         <p><span class="tag">Full-stack</span><span class="tag">Supabase</span><span class="tag">WebRTC</span></p>
-        <p>Accounts with hashed passwords, camera-verified study timer, dashboards and charts, PDF library with reader, Gemini tutor, realtime video, chat and whiteboard. Light and dark themes.</p>
+        <p>A study platform for CA students: accounts, a camera-checked study timer, dashboards, a PDF library and reader, an AI tutor, and video rooms with chat and a whiteboard.</p>
         <p><a href="https://github.com/R0hit-Yadav/FocusLock">Repo</a></p>
       </div>
       <div class="card">
-        <h3>Solmate dApp · Rust game</h3>
+        <h3>Solmate and a Rust game</h3>
         <p><span class="tag">Solana</span><span class="tag">Rust/WASM</span></p>
-        <p>A Solana token dApp, and a real-time Rust game running in the browser. Both are deployed and playable.</p>
-        <p><a href="https://solmate-dapp.vercel.app">Solmate live</a> · <a href="https://rust-circle-killer-game.vercel.app">Game live</a></p>
+        <p>A Solana token dApp, and a real-time game written in Rust and compiled to WebAssembly. Both are deployed.</p>
+        <p><a href="https://solmate-dapp.vercel.app">Solmate</a> · <a href="https://rust-circle-killer-game.vercel.app">Game</a></p>
       </div>
     </div>
 
-    <h3 style="font-size:15px;margin:22px 0 10px" class="pagebreak">Tracklane, captured from the running build</h3>
+    <h3 style="font-size:16px;margin:28px 0 12px">Screens from the running app</h3>
     <div class="shots">
-      <figure><img src="./screens/board.png" alt="Board view with status columns and cards" /><figcaption>Board: drag &amp; drop or <span class="kbd">⇧</span><span class="kbd">→</span> to move between columns</figcaption></figure>
-      <figure><img src="./screens/palette.png" alt="Command palette searching for board" /><figcaption>Command palette (<span class="kbd">⌘</span><span class="kbd">K</span>): commands and issues in one ranked list</figcaption></figure>
-      <figure><img src="./screens/detail.png" alt="Issue detail drawer" /><figcaption>Detail drawer: live edits, prev/next, a deep link via <code>#/list?issue=TRK-17</code></figcaption></figure>
-      <figure><img src="./screens/create.png" alt="New issue composer" /><figcaption>Composer: validation, a draft restored after reload, <span class="kbd">⌘</span><span class="kbd">↵</span> to save</figcaption></figure>
-      <figure><img src="./screens/empty.png" alt="Filtered empty state" /><figcaption>Filtered empty state with a one-click recovery</figcaption></figure>
-      <figure><img src="./screens/light.png" alt="Light theme with corrupted-storage recovery toast" /><figcaption>Light theme. Corrupted storage is detected, backed up and recovered, with a toast.</figcaption></figure>
+      <figure><img src="./screens/issue.png" alt="Issue view with description, activity and details panel" /><figcaption>Issue view. Fields edit in place, and the history records each change.</figcaption></figure>
+      <figure><img src="./screens/drag.png" alt="A card being dragged between columns" /><figcaption>Dragging a card. The gap shows where it will land.</figcaption></figure>
+      <figure><img src="./screens/list.png" alt="List view with inline status, assignee and priority" /><figcaption>List view with one row selected and the bulk bar open</figcaption></figure>
+      <figure><img src="./screens/summary.png" alt="Project summary dashboard" /><figcaption>Summary: status, activity, priority and types of work</figcaption></figure>
+      <figure><img src="./screens/create.png" alt="Create issue dialog" /><figcaption>Create issue, with <span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> to submit</figcaption></figure>
+      <figure><img src="./screens/dark-board.png" alt="Board in dark theme" /><figcaption>Dark theme, which follows the system setting on first load</figcaption></figure>
     </div>
     <div class="mobile-shots">
-      <img src="./screens/mobile-list.png" alt="Mobile list at 390px" />
-      <img src="./screens/mobile-board.png" alt="Mobile board with snap lanes" />
-      <img src="./screens/mobile-menu.png" alt="Mobile off-canvas navigation" />
+      <img src="./screens/mobile-board.png" alt="Board on a phone" />
+      <img src="./screens/mobile-list.png" alt="List on a phone" />
+      <img src="./screens/mobile-issue.png" alt="Issue view on a phone" />
+      <img src="./screens/mobile-nav.png" alt="Navigation drawer on a phone" />
     </div>
-    <p class="caption">390px mobile: compact rows, swipeable snap-lane board, off-canvas navigation.</p>
+    <p class="caption">At 390px: board columns snap as you swipe, the list hides less important columns, the issue view becomes a sheet and the sidebar becomes a drawer.</p>
   </section>
 
-  <!-- ================= 04 ARCHITECTURE ================= -->
   <section class="block pagebreak" id="architecture">
-    <div class="eyebrow">( 04 ) Architecture plan &amp; 72-hour execution breakdown</div>
-    <h2>How the software is decomposed</h2>
-    <p class="sub">The same architecture I will apply to whatever sealed target is revealed on 3 Jan. It has three layers with one-way data flow: <strong>domain</strong> (pure types and constants), <strong>store</strong> (pure reducer, history, selectors and persistence, framework-free and unit-tested) and <strong>UI</strong> (React views reading the store through <code>useSyncExternalStore</code>).</p>
+    <div class="label">04 · Architecture and execution plan</div>
+    <h2>How it is built</h2>
+    <p class="sub">There are three layers and data only flows one way. <strong>Domain</strong> holds types, constants and seed data. <strong>Store</strong> holds the reducer, undo history, selectors and storage, and imports nothing from React, so it can be tested on its own. <strong>UI</strong> is React components that read the store through <code>useSyncExternalStore</code> and send it actions.</p>
     <div class="grid2">
       <pre class="tree"><span class="c">// Component tree</span>
 <span class="k">&lt;ErrorBoundary&gt;</span>
- <span class="k">&lt;App&gt;</span>               <span class="c">route · UI reducer · hotkeys</span>
-  <span class="k">&lt;Sidebar&gt;</span>          <span class="c">team views · projects · sync dot</span>
-  <span class="k">&lt;main&gt;</span>
-   <span class="k">&lt;Toolbar&gt;</span>         <span class="c">title · view seg · undo · theme</span>
-    <span class="k">&lt;Search/&gt;</span> <span class="k">&lt;Filter/&gt;</span> <span class="k">&lt;Sort/&gt;</span> <span class="k">&lt;Chips/&gt;</span>
-   <span class="k">&lt;IssueList&gt;</span>       <span class="c">grid role, sticky groups</span>
-    <span class="k">&lt;IssueRow/&gt;</span>       <span class="c">memo, 40px token</span>
-   <span class="k">&lt;Board&gt;</span>           <span class="c">DnD, drop indicator</span>
-    <span class="k">&lt;Column&gt;&lt;Card/&gt;</span>
-   <span class="k">&lt;EmptyState/&gt;</span> <span class="k">&lt;ListSkeleton/&gt;</span>
-   <span class="k">&lt;BulkBar/&gt;</span>
-  <span class="k">&lt;IssueDetail/&gt;</span>     <span class="c">drawer → sheet &lt;768px</span>
- <span class="c">// overlays (one at a time, focus-restoring)</span>
- <span class="k">&lt;CommandPalette/&gt;</span> <span class="k">&lt;FieldPicker/&gt;</span> <span class="k">&lt;CreateIssueModal/&gt;</span>
- <span class="k">&lt;ShortcutsHelp/&gt;</span> <span class="k">&lt;ConfirmDelete/&gt;</span> <span class="k">&lt;Toasts/&gt;</span>
- <span class="c">// all menus share one primitive:</span>
- <span class="k">&lt;Picker&gt;</span> <span class="c">combobox + listbox, type-ahead, digits</span></pre>
-      <pre class="tree"><span class="c">// Data model (persisted, schema v2)</span>
+ <span class="k">&lt;App&gt;</span>             <span class="c">route, UI state, shortcuts</span>
+  <span class="k">&lt;TopNav/&gt;</span>        <span class="c">search, Create, theme</span>
+  <span class="k">&lt;Sidebar/&gt;</span>       <span class="c">views, epics, save status</span>
+  <span class="k">&lt;ProjectHeader/&gt;</span> <span class="c">breadcrumbs, tabs</span>
+  <span class="k">&lt;FilterBar/&gt;</span>     <span class="c">search, people, filters, undo</span>
+  <span class="k">&lt;SummaryView/&gt;</span>   <span class="c">stats, donut, charts</span>
+  <span class="k">&lt;BoardView&gt;</span>      <span class="c">pointer drag, FLIP</span>
+   <span class="k">&lt;Column&gt;&lt;Card/&gt;&lt;InlineCreate/&gt;</span>
+  <span class="k">&lt;ListView/&gt;</span>      <span class="c">sortable table, inline cells</span>
+  <span class="k">&lt;BulkBar/&gt;</span> <span class="k">&lt;EmptyState/&gt;</span> <span class="k">&lt;Skeleton/&gt;</span>
+ <span class="c">// one overlay at a time</span>
+ <span class="k">&lt;IssueView/&gt;</span> <span class="k">&lt;CreateIssueDialog/&gt;</span>
+ <span class="k">&lt;CommandPalette/&gt;</span> <span class="k">&lt;FieldPicker/&gt;</span>
+ <span class="k">&lt;ShortcutsHelp/&gt;</span> <span class="k">&lt;ConfirmDelete/&gt;</span> <span class="k">&lt;Flags/&gt;</span>
+ <span class="c">// every menu uses one primitive</span>
+ <span class="k">&lt;Picker&gt;</span> <span class="c">combobox + listbox, type to filter</span></pre>
+      <pre class="tree"><span class="c">// Saved data (schema v3)</span>
 <span class="k">WorkspaceData</span> {
-  teamKey: <span class="s">"TRK"</span>, nextNumber
-  issues: Record&lt;id, <span class="k">Issue</span>&gt;   <span class="c">O(1) updates</span>
-  members[], labels[], projects[]
+  projectKey: <span class="s">"HBR"</span>, nextNumber
+  issues: Record&lt;id, <span class="k">Issue</span>&gt;
+  members[], labels[], epics[]
+  comments[], activity[]  <span class="c">max 600</span>
 }
 <span class="k">Issue</span> {
-  id, number, title, description
-  status: backlog|todo|in_progress|
-          in_review|done|canceled
-  priority: 0..4   <span class="c">0 = none, sorts last</span>
-  assigneeId?, labelIds[], projectId?
-  dueDate?, sortOrder <span class="c">fractional index</span>
+  id, number, type: story|task|bug
+  title, description
+  status: todo|in_progress|in_review|done
+  priority: 1..5  <span class="c">Highest..Lowest</span>
+  assigneeId?, reporterId, labelIds[]
+  epicId?, points?, dueDate?
+  sortOrder  <span class="c">fractional, for reordering</span>
   createdAt, updatedAt
 }
-<span class="c">// UI state (not persisted, except prefs)</span>
-filters, sort, selected[], focusedId,
-overlay, sidebarOpen
-<span class="c">// URL = shareable state</span>
-#/list | #/board  ?project=…  &amp;issue=TRK-17</pre>
+<span class="c">// The URL holds shareable state</span>
+#/summary | #/board | #/list
+  ?epic=…&amp;issue=HBR-101</pre>
     </div>
 
-    <h3 style="font-size:15px;margin:22px 0 10px">Action catalogue: every mutation is one reducer action and one undo step</h3>
+    <h3 style="font-size:16px;margin:24px 0 10px">Actions: each change is one reducer action and one undo step</h3>
     <table>
       <thead><tr><th>Action</th><th>Used by</th><th>Notes</th></tr></thead>
       <tbody>
-        <tr><td><code>issue/create</code></td><td>Composer, column “+”</td><td>Inserts at the top of its column. The number comes from <code>nextNumber</code>, so keys are never reused.</td></tr>
-        <tr><td><code>issue/update</code></td><td>Pickers, detail, bulk bar, <span class="kbd">⇧</span><span class="kbd">←→</span></td><td>Takes <code>ids[]</code>, so single and bulk edits share one path. A no-op returns the same reference, so no history entry or save is made.</td></tr>
-        <tr><td><code>issue/toggleLabel</code></td><td>Label picker</td><td>If every target has the label it is removed; otherwise it is added to all.</td></tr>
-        <tr><td><code>issue/move</code></td><td>Board DnD</td><td>Fractional <code>sortOrder</code> between neighbours: an O(1) reorder that writes no other rows.</td></tr>
-        <tr><td><code>issue/delete</code> / <code>restore</code></td><td>⌘⌫, trash, toast</td><td>Confirm dialog, then an Undo toast. History holds the full snapshot.</td></tr>
-        <tr><td><code>workspace/replace</code></td><td>Reset demo, other tab</td><td>Data adopted from another tab bypasses history, so you can't undo someone else's edit.</td></tr>
+        <tr><td><code>issue/create</code></td><td>Create dialog, inline create</td><td>Adds to the top or bottom of its column. Keys come from <code>nextNumber</code>, so a deleted key is never reused.</td></tr>
+        <tr><td><code>issue/update</code></td><td>Pickers, issue view, bulk bar, keyboard</td><td>Takes a list of ids, so one edit and a bulk edit use the same code. Writes a history entry per changed field. If nothing changed it returns the same object, so nothing is saved and no undo step is added.</td></tr>
+        <tr><td><code>issue/toggleLabel</code></td><td>Label picker</td><td>If every selected issue has the label it is removed; otherwise it is added to all of them.</td></tr>
+        <tr><td><code>issue/move</code></td><td>Board drag</td><td>Sets a <code>sortOrder</code> halfway between the two neighbours, so only the moved card is rewritten.</td></tr>
+        <tr><td><code>issue/delete</code></td><td>Issue view, bulk bar, <span class="kbd">Ctrl</span>+<span class="kbd">Backspace</span></td><td>Confirm first, then a flag with Undo. Comments and history for the issue go with it.</td></tr>
+        <tr><td><code>comment/add · edit · delete</code></td><td>Issue view</td><td>Only your own comments can be edited or deleted. Limit of 4000 characters.</td></tr>
+        <tr><td><code>workspace/replace</code></td><td>Reset demo, another tab</td><td>Changes from another tab skip the undo history, so you can't undo someone else's edit.</td></tr>
       </tbody>
     </table>
 
     <div class="grid2" style="margin-top:18px">
       <div class="card">
-        <h3><span class="num">A</span> Layout &amp; responsive plan</h3>
+        <h3>A · Layout and responsive plan</h3>
         <ul>
-          <li><strong>Tokens first:</strong> a 4px spacing scale; type 12/13/14/16/20/24; four surface levels (bg → panel → raised → overlay); radii 4/6/10/14; three motion durations and two easing curves. All are CSS custom properties, so the dark and light themes swap one block.</li>
-          <li><strong>Shell grid:</strong> <code>244px | 1fr | 460px</code> (sidebar, content, detail). A shared <code>--row-h</code> token keeps skeleton and real rows identical, so there is zero layout shift.</li>
-          <li><strong>Breakpoints:</strong> at 1280 the detail becomes an overlay; at 1024 secondary columns hide; at 768 the sidebar goes off-canvas, the detail becomes a full sheet, the board becomes 86vw snap lanes and touch targets grow to 36–48px; at 480 the bulk bar spans the width.</li>
-          <li>Verified at 1440×900 and 390×844 with an automated check for <em>no horizontal overflow</em>.</li>
+          <li><strong>Tokens first.</strong> Spacing on an 8px grid with 4px steps, a five-step type scale, surface levels, radii, motion timings and easing, all as CSS custom properties. The dark theme swaps one block of variables.</li>
+          <li><strong>Shell.</strong> A 56px top bar, a 240px sidebar that collapses, then content. Board columns are fixed width and scroll sideways.</li>
+          <li><strong>Breakpoints.</strong> 1180: the issue view narrows its details panel. 960: the sidebar becomes a drawer and the summary drops to one column. 768: board columns become 84vw wide and snap while swiping, the list hides points, due date and updated, and the issue view becomes a full-height sheet. 480: the stat cards stack and the bulk bar spans the screen.</li>
+          <li>Checked at 1440×900 and 390×844, with a test that fails on any horizontal overflow.</li>
         </ul>
       </div>
       <div class="card">
-        <h3><span class="num">B</span> State, logic &amp; persistence</h3>
+        <h3>B · State and storage</h3>
         <ul>
-          <li><strong>Pure reducer</strong> with structural sharing: untouched issues keep identity, so memoised rows skip re-render and history snapshots cost almost nothing.</li>
-          <li><strong>History:</strong> past/present/future, capped at 100. Edits with the same <code>coalesceKey</code> within 1s merge (typing a title is one undo step). A new commit clears redo.</li>
-          <li><strong>Selectors:</strong> filter (status, priority, assignee, label, project), ranked search (exact key › prefix › word › substring › description; all tokens must match; accent-insensitive), five sort modes, group, then flatten for J/K order.</li>
-          <li><strong>Persistence:</strong> a debounced (250ms) versioned envelope <code>{schemaVersion, savedAt, data}</code> in localStorage, flushed on unload. v1 → v2 migration, a shape guard, and cross-tab sync via the <code>storage</code> event.</li>
+          <li><strong>Reducer with structural sharing.</strong> Issues that did not change keep the same object, so their cards skip re-rendering and undo snapshots are cheap.</li>
+          <li><strong>Undo history</strong> keeps 100 steps. Edits with the same key within one second merge, so typing a title is a single undo.</li>
+          <li><strong>Activity log</strong> is written by the reducer itself, so every path (picker, drag, bulk, keyboard) is recorded the same way. Summary and description edits by the same person within ten minutes merge into one entry.</li>
+          <li><strong>Storage.</strong> A versioned envelope in localStorage, saved after 300ms of quiet and again on unload. Older saves are migrated step by step (v1 to v2 to v3). Other tabs pick up changes through the <code>storage</code> event.</li>
         </ul>
       </div>
       <div class="card">
-        <h3><span class="num">C</span> Keyboard &amp; motion feel</h3>
+        <h3>C · Interaction and motion</h3>
         <ul>
-          <li><strong>Hotkey engine:</strong> one global listener with modifier matching, two-key sequences (<span class="kbd">G</span> <span class="kbd">B</span>), an input-aware guard and per-binding <code>when()</code> conditions.</li>
-          <li><strong>Map:</strong> ⌘K · C · / · ? · J/K/↑/↓ · ↵/O · X · ⌘A · S/P/A/L/⇧P · ⇧←/→ · ⌘Z/⌘⇧Z · ⌘⌫ · G L/G B · Esc (layered: overlay → detail → selection → drawer).</li>
-          <li><strong>Accessibility:</strong> every menu is an ARIA combobox and listbox using <code>aria-activedescendant</code>. Focus moves into dialogs and is restored on close. Visible 2px focus rings, a skip link, and <code>role=alert</code> on errors.</li>
-          <li><strong>Motion:</strong> 120/180/260ms, with ease-out for entering elements (pop, slide, sheet-up). <code>prefers-reduced-motion</code> collapses all motion to 1ms.</li>
+          <li><strong>Drag and drop</strong> is built on pointer events, without a library. The dragged card follows the pointer in its own layer with a 2.5° tilt, the column opens a gap of the right height, and the other cards slide into place (FLIP with the Web Animations API). The board scrolls near its edges. Touch needs a 280ms press so it doesn't fight scrolling. <span class="kbd">Esc</span> cancels.</li>
+          <li><strong>Dialogs</strong> trap focus, animate in and out, and return focus to whatever opened them.</li>
+          <li><strong>Shortcuts:</strong> <span class="kbd">C</span> create, <span class="kbd">/</span> search, <span class="kbd">Ctrl</span>+<span class="kbd">K</span> commands, <span class="kbd">G</span> then <span class="kbd">S</span>/<span class="kbd">B</span>/<span class="kbd">L</span> to switch views, <span class="kbd">J</span>/<span class="kbd">K</span> to move, <span class="kbd">I</span> assign to me, <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">P</span> <span class="kbd">L</span> <span class="kbd">E</span> for field pickers, <span class="kbd">M</span> to comment, <span class="kbd">?</span> for the full list. Shortcuts are off while typing in a field.</li>
+          <li><strong>Motion</strong> uses 100, 160 and 240ms with an ease-out curve. <code>prefers-reduced-motion</code> turns animations off.</li>
         </ul>
       </div>
       <div class="card">
-        <h3><span class="num">D</span> Edge cases &amp; quality checks</h3>
+        <h3>D · Edge cases</h3>
         <ul>
-          <li><strong>Loading:</strong> skeleton rows during hydration, matched to the real row height.</li>
-          <li><strong>Empty states:</strong> a brand-new workspace (create or load demo), filters with no matches (clear filters), an empty project, an empty board column (drop target) and an empty group.</li>
-          <li><strong>Validation:</strong> titles are required and limited to 200 characters, with inline <code>aria-invalid</code> errors. An empty title in the detail view keeps the previous title. The description shows a counter near its limit.</li>
-          <li><strong>Resilience:</strong> corrupt JSON or a newer schema is backed up, the demo is restored, and a toast explains. Quota errors fall back to memory-only mode with a status dot. Private mode is probed. An offline toast and an error boundary with a “reset data” option.</li>
-          <li><strong>Hygiene:</strong> zero console errors or warnings across the E2E run, TypeScript strict mode, and no unused locals.</li>
+          <li><strong>Loading:</strong> a skeleton per view, sized like the real layout so nothing jumps.</li>
+          <li><strong>Empty:</strong> filters with no results (with a clear button), an empty column, an empty project, an issue with no comments yet.</li>
+          <li><strong>Validation:</strong> summary required, 255 characters at most, description 8000. Errors appear next to the field. Clearing a summary in the issue view keeps the old one.</li>
+          <li><strong>Storage problems:</strong> unreadable or newer-version data is backed up, the demo is restored and a flag explains what happened. If storage is full or blocked, the app keeps working in memory and the sidebar says so.</li>
+          <li><strong>Selection and focus:</strong> selected issues that disappear behind a filter are dropped. Shortcuts act on the open issue first, then the selection, then the focused card.</li>
+          <li><strong>Hygiene:</strong> TypeScript strict, and the browser test fails on any console error or warning.</li>
         </ul>
       </div>
     </div>
-    <div class="callout"><strong>Hardest workflow and how I test it:</strong> bulk keyboard editing with undo. Select with <span class="kbd">X</span>, press <span class="kbd">S</span> then <span class="kbd">5</span>, then <span class="kbd">⌘Z</span>, while a second tab is open. The risks are stale selections after a filter change, undo crossing another tab's edit, and focus lost after a picker closes. Mitigations: selections are pruned against the visible set on every change, external data bypasses history, and the Picker restores the previously focused element. Covered by reducer and history unit tests plus a Puppeteer script covering pickers, undo, reload persistence, two-tab sync, corrupt storage and the 390px layout.</div>
+    <div class="note"><strong>Hardest flow and how it is tested.</strong> Drag a card to another column, undo, then do the same thing in a second tab. Things that can go wrong: the drop lands in the wrong slot after the list reflows, undo reverts the other tab's change, or focus is lost when the dialog closes. The Puppeteer script drags a real card, checks the column counts, undoes, reloads to check it was saved, opens a second tab to check sync, corrupts storage on purpose, and repeats key flows at 390px.</div>
   </section>
 
-  <!-- ================= 05 STACK & AI ================= -->
-  <section class="block" id="stack">
-    <div class="eyebrow">( 05 ) Primary tech stack &amp; AI tool disclosure plan</div>
-    <h2>A small, fast toolchain for a 72-hour build</h2>
+  <section class="block pagebreak" id="stack">
+    <div class="label">05 · Tech stack and AI disclosure</div>
+    <h2>Stack and tools</h2>
     <div class="grid2">
       <div class="card">
-        <h3>Stack (what I ship fastest with)</h3>
+        <h3>Stack</h3>
         <table>
           <tbody>
-            <tr><td>UI</td><td>React 18 + TypeScript (strict)</td></tr>
-            <tr><td>Build</td><td>Vite 5. Multi-page: the dossier and the app share one deploy.</td></tr>
-            <tr><td>Styling</td><td>Hand-written CSS with custom-property tokens. No UI kit, so there is nothing to fight on pixel parity.</td></tr>
-            <tr><td>State</td><td>A custom external store (<code>useSyncExternalStore</code>) and a pure reducer. Zustand-sized, with no dependency.</td></tr>
-            <tr><td>Persistence</td><td>Versioned localStorage. If the target needs it: SQLite or Postgres behind a thin API (Supabase/Hono).</td></tr>
-            <tr><td>Testing</td><td>Vitest for the core, Puppeteer for E2E smoke tests and screenshots</td></tr>
-            <tr><td>Deploy</td><td>GitHub Pages (static) or Vercel. One command: <code>npm run deploy</code>.</td></tr>
+            <tr><td>UI</td><td>React 18 and TypeScript in strict mode</td></tr>
+            <tr><td>Build</td><td>Vite 5. One build produces both this page and the app.</td></tr>
+            <tr><td>Styling</td><td>Plain CSS with custom properties. No UI kit, so nothing gets in the way of matching a layout exactly.</td></tr>
+            <tr><td>State</td><td>A small store of my own on <code>useSyncExternalStore</code>, with a pure reducer</td></tr>
+            <tr><td>Storage</td><td>localStorage with versioning. If the target needs a server: Postgres behind a thin API (Supabase or Hono).</td></tr>
+            <tr><td>Tests</td><td>Vitest for the store, Puppeteer for browser checks and screenshots</td></tr>
+            <tr><td>Deploy</td><td>GitHub Pages with one command (<code>npm run deploy</code>). Vercel also works.</td></tr>
           </tbody>
         </table>
       </div>
       <div class="card">
-        <h3>AI tool disclosure</h3>
-        <p><strong>Tools:</strong> Claude Code (an Anthropic coding assistant) as a pair-programmer. No other code generators, no templates and no UI kits.</p>
-        <p><strong>How it was used in Round 1:</strong> scaffolding and boilerplate, drafting unit tests and the Puppeteer smoke script, CSS iteration, and help structuring this dossier. I designed the architecture (store, history, selectors and persistence layers) and the edge-case list, and I reviewed every line.</p>
-        <p><strong>Finale policy:</strong> the same tool, disclosed in the README as an <code>aiDisclosure</code> block listing each area it touched. I must be able to explain every line shipped, so nothing merges unreviewed.</p>
-        <p><strong>Clean-room:</strong> nothing is scraped, mirrored, hot-linked or copied from the target's bundles. All icons are hand-drawn SVGs, all styles are original, and the app is labelled “Clone Hackathon 2026 build · educational replica” on every screen.</p>
+        <h3>AI disclosure</h3>
+        <p><strong>Tool:</strong> Claude Code (Anthropic), used as a pair programmer. No templates, generators or UI kits.</p>
+        <p><strong>What it helped with:</strong> boilerplate, first drafts of tests and the Puppeteer script, CSS iterations, and editing this document. I decided the architecture, the screen list, the edge cases, the shortcut map and the visual direction, and I reviewed and tested what went in.</p>
+        <p><strong>In the Finale:</strong> the same tool, listed in the README with the areas it touched. I won't ship code I can't explain.</p>
+        <p><strong>Clean-room:</strong> nothing was scraped, mirrored or copied from Atlassian. The name, logo, icons, styles and data are my own, and the app shows a “Clone Hackathon build” label in the top bar and the sidebar.</p>
       </div>
     </div>
   </section>
 
-  <!-- ================= 06 FINALE PLAN ================= -->
   <section class="block" id="finale">
-    <div class="eyebrow">( 06 ) Shipped proof &amp; roles · 72-hour Finale playbook</div>
-    <h2>How I will clone the sealed target in 72 hours, solo</h2>
-    <p class="sub">The target is unknown, so the plan is a process, not a feature list. It is time-boxed, and the app is deployable from hour 6 onward, so there is always something shippable.</p>
+    <div class="label">06 · Roles and the 72-hour plan</div>
+    <h2>How I would clone the sealed target in 72 hours</h2>
+    <p class="sub">The target is unknown, so this is a process rather than a feature list. There is a deployed build from hour 6, so something can always be submitted.</p>
     <div class="grid2">
-      <div class="timeline">
-        <div class="tl"><b>H 0–3</b><p><strong>Teardown.</strong> Use the target by hand at 1440 and 390. Write a parity checklist covering screens, flows, states and shortcuts. Measure the grid, spacing, type ramp and colours with DevTools by eye. No copying, only measuring.</p></div>
-        <div class="tl"><b>H 3–6</b><p><strong>Tokens + shell.</strong> <code>tokens.css</code>, the layout grid, routes and an empty deploy online, plus the domain types and seed data.</p></div>
-        <div class="tl"><b>H 6–18</b><p><strong>Core workflows.</strong> The reducer and actions first, with unit tests. Then the primary screens and the create, edit and delete flows.</p></div>
-        <div class="tl"><b>H 18–24</b><p><strong>Persistence + undo.</strong> Versioned storage, history, cross-tab sync. <em>Sleep: 5h.</em></p></div>
-        <div class="tl"><b>H 24–40</b><p><strong>Secondary screens</strong>, then the keyboard map, palette and pickers.</p></div>
+      <div>
+        <div class="tl"><b>H 0–3</b><p><strong>Teardown.</strong> Use the target at 1440 and 390 and write a checklist of screens, flows, states and shortcuts. Measure spacing, type and colour by eye in DevTools. Measure only, never copy.</p></div>
+        <div class="tl"><b>H 3–6</b><p><strong>Tokens and shell.</strong> <code>tokens.css</code>, layout, routes, types, seed data and a first deploy.</p></div>
+        <div class="tl"><b>H 6–18</b><p><strong>Core flows.</strong> Reducer and actions with tests first, then the main screens and create, edit and delete.</p></div>
+        <div class="tl"><b>H 18–24</b><p><strong>Saving and undo.</strong> Versioned storage, history, tab sync. Sleep 5 hours.</p></div>
+        <div class="tl"><b>H 24–40</b><p><strong>Secondary screens,</strong> then shortcuts, the command menu and pickers.</p></div>
       </div>
-      <div class="timeline">
-        <div class="tl"><b>H 40–50</b><p><strong>States pass.</strong> Skeletons, empty states, errors, validation and offline. <em>Sleep: 5h.</em></p></div>
-        <div class="tl"><b>H 50–60</b><p><strong>Pixel pass.</strong> Side-by-side overlays at both breakpoints. Spacing, type and motion tuning. Reduced motion.</p></div>
-        <div class="tl"><b>H 60–66</b><p><strong>QA.</strong> E2E script, console clean-up, Lighthouse and accessibility checks, cross-browser.</p></div>
-        <div class="tl"><b>H 66–70</b><p><strong>Ship.</strong> README with setup, architecture and the AI disclosure. Record the 60-second walkthrough.</p></div>
-        <div class="tl"><b>H 70–72</b><p><strong>Buffer.</strong> Never planned for features.</p></div>
+      <div>
+        <div class="tl"><b>H 40–50</b><p><strong>States.</strong> Loading, empty, error, validation, offline. Sleep 5 hours.</p></div>
+        <div class="tl"><b>H 50–60</b><p><strong>Pixel pass.</strong> Side-by-side comparison at both widths, then spacing, type and motion tuning.</p></div>
+        <div class="tl"><b>H 60–66</b><p><strong>QA.</strong> Browser script, console clean-up, Lighthouse and accessibility checks, other browsers.</p></div>
+        <div class="tl"><b>H 66–70</b><p><strong>Ship.</strong> README with setup, architecture and AI disclosure, plus a short walkthrough video.</p></div>
+        <div class="tl"><b>H 70–72</b><p><strong>Buffer.</strong> No features planned here.</p></div>
       </div>
     </div>
-    <div class="grid2" style="margin-top:16px">
+    <div class="grid2" style="margin-top:18px">
       <div class="card">
-        <h3>Role ownership (solo)</h3>
-        <p><strong>Frontend craft</strong> (layout, tokens, motion, responsive) and <strong>system logic</strong> (state, persistence, keyboard, QA) are both mine. I alternate them in blocks, as above, so neither starves. Commits are small and frequent with descriptive messages, so the history tells the story.</p>
+        <h3>Roles (solo)</h3>
+        <p>I own both the front-end work (layout, tokens, motion, responsive) and the system work (state, storage, keyboard, QA). I switch between them in blocks, as in the plan above, so neither falls behind. Commits stay small, so the history shows how the build came together.</p>
       </div>
       <div class="card">
         <h3>Round 1 checklist</h3>
         <ul class="check">
-          <li>Reference product + 6 behaviours dissected</li>
-          <li>Public GitHub profile + repo</li>
-          <li>Live work: replica + 3 earlier projects</li>
-          <li>Architecture: layout, state, keyboard, edge cases</li>
-          <li>Stack + AI disclosure + clean-room pledge</li>
+          <li>Reference product and core behaviours</li>
+          <li>Public GitHub profile and repo</li>
+          <li>Live work: Tracklane plus earlier projects</li>
+          <li>Architecture: layout, state, interaction, edge cases</li>
+          <li>Stack, AI disclosure and clean-room statement</li>
         </ul>
       </div>
     </div>
   </section>
 </main>
-<footer>
-  Rohit Yadav · Clone Hackathon 2026 (haX.baby) · Round 1 dossier · Tracklane is an educational clean-room replica built for evaluation and is not affiliated with Linear.
+<footer class="wrap">
+  Rohit Yadav · Clone Hackathon 2026 (haX.baby) · Round 1. Tracklane is an educational clean-room replica built for this hackathon. It is not affiliated with or endorsed by Atlassian. Jira is a trademark of Atlassian.
 </footer>
 </body>
 </html>
