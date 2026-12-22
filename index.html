@@ -3,9 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Round 1 Dossier · Rohit Yadav · Clone Hackathon 2026</title>
+<title>Tracklane | Round 1 dossier · Rohit Yadav</title>
 <meta name="description" content="Clone Hackathon 2026 Round 1 dossier by Rohit Yadav (solo). Tracklane, a clean-room replica of the Jira board, list, issue view and summary, plus the architecture and the 72-hour plan." />
-<link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="./favicon.png" type="image/png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta name="theme-color" content="#0c66e4" />
 <style>
   :root {
     --ink: #172b4d; --ink-2: #44546f; --ink-3: #626f86; --line: #dcdfe4; --soft: #f7f8f9; --card: #fff;
@@ -27,6 +29,8 @@
   .bar { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
   .bar .wrap { display: flex; align-items: center; gap: 18px; height: 56px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--ink); }
+  .brand__name { font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+  .brand__sub { font-weight: 400; font-size: 13px; color: var(--ink-3); padding-left: 10px; border-left: 1px solid var(--line); }
   .bar nav { display: flex; gap: 18px; margin-left: auto; font-size: 14px; }
   .bar nav a { color: var(--ink-2); }
   .btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 4px; font-weight: 500; font-size: 14px; background: #f1f2f4; color: var(--ink); transition: background .12s; }
@@ -86,7 +90,7 @@
     .hero h1 { font-size: 30px; } .facts { grid-template-columns: 1fr 1fr; }
     .facts div:nth-child(3) { border-left: 0; } .facts div:nth-child(n+3) { border-top: 1px solid var(--line); }
     .grid2, .grid3, .shots { grid-template-columns: 1fr; } .mobile-shots { grid-template-columns: 1fr 1fr; }
-    .bar nav { display: none; } .tl { grid-template-columns: 1fr; gap: 2px; }
+    .bar nav, .brand__sub { display: none; } .tl { grid-template-columns: 1fr; gap: 2px; }
   }
 
   @page { size: A4; margin: 14mm 12mm; }
@@ -114,7 +118,7 @@
 <body>
 <header class="bar">
   <div class="wrap">
-    <a class="brand" href="#top"><img src="./favicon.svg" width="22" height="22" alt="" /> Rohit Yadav · Round 1</a>
+    <a class="brand" href="#top"><img class="brand__logo" src="./favicon.svg" width="26" height="26" alt="" /><span class="brand__name">Tracklane</span><span class="brand__sub">Round 1 dossier · Rohit Yadav</span></a>
     <nav aria-label="Sections">
       <a href="#reference">Reference</a><a href="#profile">Profile</a><a href="#proof">Proof</a><a href="#architecture">Architecture</a><a href="#stack">Stack &amp; AI</a><a href="#finale">72h plan</a>
     </nav>
@@ -131,7 +135,7 @@
       <div><b>Builder</b>Rohit Yadav (solo)</div>
       <div><b>Reference product</b>Jira (software project)</div>
       <div><b>Stack</b>React 18, TypeScript, Vite</div>
-      <div><b>Checks</b>27 unit, 29 browser</div>
+      <div><b>Checks</b>29 unit, 29 browser</div>
     </div>
     <div class="cta">
       <a class="btn btn--primary" href="./app/">Open the live app</a>
@@ -141,7 +145,7 @@
     </div>
     <p class="noprint muted" style="margin-top:12px;font-size:13px">App: <a href="https://r0hit-yadav.github.io/Clone-Hackathon-2026/app/">r0hit-yadav.github.io/Clone-Hackathon-2026/app/</a> · Repo: <a href="https://github.com/R0hit-Yadav/Clone-Hackathon-2026">github.com/R0hit-Yadav/Clone-Hackathon-2026</a></p>
     <figure class="shot"><img src="./screens/board.png" alt="Tracklane board with To Do, In Progress, In Review and Done columns" /></figure>
-    <p class="caption">The board at 1440px. The project, people and tickets are made up. No Atlassian code, CSS, icons or fonts are used.</p>
+    <p class="caption">The board at 1440px. The sample project is set up the way an Indian IT services team tracks a client's blockchain and payments work; the tickets are invented. No Atlassian code, CSS, icons or fonts are used.</p>
   </div>
 
   <section class="block">
@@ -224,6 +228,8 @@
       <figure><img src="./screens/summary.png" alt="Project summary dashboard" /><figcaption>Summary: status, activity, priority and types of work</figcaption></figure>
       <figure><img src="./screens/create.png" alt="Create issue dialog" /><figcaption>Create issue, with <span class="kbd">Ctrl</span>+<span class="kbd">Enter</span> to submit</figcaption></figure>
       <figure><img src="./screens/dark-board.png" alt="Board in dark theme" /><figcaption>Dark theme, which follows the system setting on first load</figcaption></figure>
+      <figure><img src="./screens/intro.png" alt="Tracklane logo intro" /><figcaption>The intro: the mark draws in, then flies into the header</figcaption></figure>
+      <figure><img src="./screens/empty.png" alt="Filtered empty state" /><figcaption>No results, with a one-click way back</figcaption></figure>
     </div>
     <div class="mobile-shots">
       <img src="./screens/mobile-board.png" alt="Board on a phone" />
@@ -257,9 +263,9 @@
  <span class="k">&lt;ShortcutsHelp/&gt;</span> <span class="k">&lt;ConfirmDelete/&gt;</span> <span class="k">&lt;Flags/&gt;</span>
  <span class="c">// every menu uses one primitive</span>
  <span class="k">&lt;Picker&gt;</span> <span class="c">combobox + listbox, type to filter</span></pre>
-      <pre class="tree"><span class="c">// Saved data (schema v3)</span>
+      <pre class="tree"><span class="c">// Saved data (schema v4)</span>
 <span class="k">WorkspaceData</span> {
-  projectKey: <span class="s">"HBR"</span>, nextNumber
+  projectKey: <span class="s">"SETU"</span>, nextNumber
   issues: Record&lt;id, <span class="k">Issue</span>&gt;
   members[], labels[], epics[]
   comments[], activity[]  <span class="c">max 600</span>
@@ -276,7 +282,7 @@
 }
 <span class="c">// The URL holds shareable state</span>
 #/summary | #/board | #/list
-  ?epic=…&amp;issue=HBR-101</pre>
+  ?epic=…&amp;issue=SETU-101</pre>
     </div>
 
     <h3 style="font-size:16px;margin:24px 0 10px">Actions: each change is one reducer action and one undo step</h3>
@@ -309,7 +315,7 @@
           <li><strong>Reducer with structural sharing.</strong> Issues that did not change keep the same object, so their cards skip re-rendering and undo snapshots are cheap.</li>
           <li><strong>Undo history</strong> keeps 100 steps. Edits with the same key within one second merge, so typing a title is a single undo.</li>
           <li><strong>Activity log</strong> is written by the reducer itself, so every path (picker, drag, bulk, keyboard) is recorded the same way. Summary and description edits by the same person within ten minutes merge into one entry.</li>
-          <li><strong>Storage.</strong> A versioned envelope in localStorage, saved after 300ms of quiet and again on unload. Older saves are migrated step by step (v1 to v2 to v3). Other tabs pick up changes through the <code>storage</code> event.</li>
+          <li><strong>Storage.</strong> A versioned envelope in localStorage, saved after 300ms of quiet and again on unload. Older saves are migrated step by step (v1 to v4). A saved copy of an earlier demo project is backed up and swapped for the current one, so returning visitors don't see stale sample data. Other tabs pick up changes through the <code>storage</code> event.</li>
         </ul>
       </div>
       <div class="card">
@@ -318,6 +324,7 @@
           <li><strong>Drag and drop</strong> is built on pointer events, without a library. The dragged card follows the pointer in its own layer with a 2.5° tilt, the column opens a gap of the right height, and the other cards slide into place (FLIP with the Web Animations API). The board scrolls near its edges. Touch needs a 280ms press so it doesn't fight scrolling. <span class="kbd">Esc</span> cancels.</li>
           <li><strong>Dialogs</strong> trap focus, animate in and out, and return focus to whatever opened them.</li>
           <li><strong>Shortcuts:</strong> <span class="kbd">C</span> create, <span class="kbd">/</span> search, <span class="kbd">Ctrl</span>+<span class="kbd">K</span> commands, <span class="kbd">G</span> then <span class="kbd">S</span>/<span class="kbd">B</span>/<span class="kbd">L</span> to switch views, <span class="kbd">J</span>/<span class="kbd">K</span> to move, <span class="kbd">I</span> assign to me, <span class="kbd">A</span> <span class="kbd">S</span> <span class="kbd">P</span> <span class="kbd">L</span> <span class="kbd">E</span> for field pickers, <span class="kbd">M</span> to comment, <span class="kbd">?</span> for the full list. Shortcuts are off while typing in a field.</li>
+          <li><strong>Intro.</strong> On load the Tracklane mark draws itself (SVG strokes), the dot lights up and the name types in. Then mark and name fly into their place in the header (FLIP) while the page rises in underneath. About two seconds, skipped with a click or any key, and off for reduced motion.</li>
           <li><strong>Motion</strong> uses 100, 160 and 240ms with an ease-out curve. <code>prefers-reduced-motion</code> turns animations off.</li>
         </ul>
       </div>
@@ -359,7 +366,7 @@
         <p><strong>Tool:</strong> Claude Code (Anthropic), used as a pair programmer. No templates, generators or UI kits.</p>
         <p><strong>What it helped with:</strong> boilerplate, first drafts of tests and the Puppeteer script, CSS iterations, and editing this document. I decided the architecture, the screen list, the edge cases, the shortcut map and the visual direction, and I reviewed and tested what went in.</p>
         <p><strong>In the Finale:</strong> the same tool, listed in the README with the areas it touched. I won't ship code I can't explain.</p>
-        <p><strong>Clean-room:</strong> nothing was scraped, mirrored or copied from Atlassian. The name, logo, icons, styles and data are my own, and the app shows a “Clone Hackathon build” label in the top bar and the sidebar.</p>
+        <p><strong>Clean-room:</strong> nothing was scraped, mirrored or copied from Atlassian. The name, logo, icons, styles and data are original to this project, and the app shows a “Clone Hackathon build” label in the top bar and the sidebar.</p>
       </div>
     </div>
   </section>
@@ -405,5 +412,9 @@
 <footer class="wrap">
   Rohit Yadav · Clone Hackathon 2026 (haX.baby) · Round 1. Tracklane is an educational clean-room replica built for this hackathon. It is not affiliated with or endorsed by Atlassian. Jira is a trademark of Atlassian.
 </footer>
+<script type="module">
+  import { playIntro } from '/src/intro.ts';
+  playIntro({ markTarget: '.brand__logo', wordTarget: '.brand__name' });
+</script>
 </body>
 </html>

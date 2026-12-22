@@ -73,48 +73,48 @@ await check('drop moves card to In Review (top slot)', (id) => document.querySel
 await clearFlags(); await wait(100);
 await page.hover('[data-column="todo"]');
 await page.click('[data-column="todo"] .column__create'); await wait(120);
-await page.keyboard.type('Customer can edit gift message after payment');
+await page.keyboard.type('Add retry button on failed UPI transactions');
 await press('Enter'); await press('Escape'); await settle();
-await check('inline create adds card to To Do', () => [...document.querySelectorAll('[data-column="todo"] .card__title')].some((t) => t.textContent === 'Customer can edit gift message after payment'));
+await check('inline create adds card to To Do', () => [...document.querySelectorAll('[data-column="todo"] .card__title')].some((t) => t.textContent === 'Add retry button on failed UPI transactions'));
 
 // ---------- create dialog with validation ----------
 await page.mouse.move(5, 300);
 await press('c'); await wait(250);
 await press('Control+Enter'); await wait(80);
 await check('empty summary shows inline error', () => !!document.querySelector('#create-summary-err'));
-await page.type('#create-summary', 'Show tax breakdown in the order summary');
-await page.type('#create-desc', 'Line items: subtotal, shipping, VAT. Needed for EU launch.');
+await page.type('#create-summary', 'Show GST breakdown on payment receipt');
+await page.type('#create-desc', 'CGST and SGST shown separately, as required by the client finance team.');
 await page.click('.link-btn'); // assign to me
 await wait(100);
 await shot('create');
 await press('Control+Enter'); await settle();
-await check('created issue appears and success flag shown', () => [...document.querySelectorAll('.card__title')].some((t) => t.textContent === 'Show tax breakdown in the order summary') && [...document.querySelectorAll('.flag')].some((f) => f.textContent.includes('created')));
+await check('created issue appears and success flag shown', () => [...document.querySelectorAll('.card__title')].some((t) => t.textContent === 'Show GST breakdown on payment receipt') && [...document.querySelectorAll('.flag')].some((f) => f.textContent.includes('created')));
 
 // ---------- issue view ----------
 await clearFlags(); await wait(100);
 await page.click('[data-card="iss_001"]'); await wait(450);
-await check('issue view opens with deep link', () => !!document.querySelector('.dialog--issue') && location.hash.includes('issue=HBR-101'));
+await check('issue view opens with deep link', () => !!document.querySelector('.dialog--issue') && location.hash.includes('issue=SETU-101'));
 await press('m'); await wait(120);
-await page.keyboard.type('Verified the fix on Safari 17.2 and iPad split view.');
+await page.keyboard.type('Verified on UAT, balance now shows correctly after node restart.');
 await press('Control+Enter'); await wait(250);
-await check('M + Ctrl+Enter adds a comment', () => [...document.querySelectorAll('.comment__body')].some((c) => c.textContent.includes('Verified the fix')));
+await check('M + Ctrl+Enter adds a comment', () => [...document.querySelectorAll('.comment__body')].some((c) => c.textContent.includes('Verified on UAT')));
 await page.click('.issue-title'); await wait(100);
 await page.keyboard.press('End');
-await page.keyboard.type(' (macOS)');
+await page.keyboard.type(' (UAT)');
 await press('Enter'); await wait(200);
-await check('click-to-edit summary saves', () => document.querySelector('.issue-title').textContent.endsWith('(macOS)'));
+await check('click-to-edit summary saves', () => document.querySelector('.issue-title').textContent.endsWith('(UAT)'));
 await page.click('.seg button:nth-child(1)'); await wait(200);
 await check('activity shows history entries', () => document.querySelectorAll('.history-item').length > 0);
 await page.mouse.move(5, 5);
 await shot('issue');
 await press('j'); await wait(300);
-await check('J moves to next issue inside issue view', () => !location.hash.includes('issue=HBR-101') && location.hash.includes('issue='));
+await check('J moves to next issue inside issue view', () => !location.hash.includes('issue=SETU-101') && location.hash.includes('issue='));
 await press('Escape'); await wait(300);
 await check('Esc closes issue view', () => !document.querySelector('.dialog--issue'));
 
 // ---------- command palette ----------
 await press('Control+k'); await wait(200);
-await page.keyboard.type('promo');
+await page.keyboard.type('node');
 await check('palette finds issues', () => document.querySelectorAll('.picker__item').length > 0);
 await shot('palette');
 await press('Escape'); await wait(150);
@@ -156,7 +156,7 @@ await press('Escape'); await wait(200);
 // ---------- persistence + sync ----------
 await wait(400);
 await page.goto(BASE + '#/board'); await page.reload({ waitUntil: 'networkidle0' }); await wait(800);
-await check('created issues persist after reload', () => [...document.querySelectorAll('.card__title')].some((t) => t.textContent === 'Show tax breakdown in the order summary'));
+await check('created issues persist after reload', () => [...document.querySelectorAll('.card__title')].some((t) => t.textContent === 'Show GST breakdown on payment receipt'));
 const p2 = await browser.newPage();
 await p2.goto(BASE + '#/board', { waitUntil: 'networkidle0' }); await wait(800);
 await page.bringToFront();
@@ -173,7 +173,7 @@ await page.evaluate(() => { localStorage.setItem('tracklane:theme', 'dark'); loc
 await page.reload({ waitUntil: 'networkidle0' }); await wait(900);
 await check('corrupt storage recovered with a warning flag', () => [...document.querySelectorAll('.flag')].some((f) => f.textContent.includes('restored')));
 await clearFlags(); await wait(400); await shot('dark-board');
-await page.goto(BASE + '#/board?issue=HBR-102'); await wait(600);
+await page.goto(BASE + '#/board?issue=SETU-102'); await wait(600);
 await page.mouse.move(5, 5);
 await shot('dark-issue');
 await press('Escape'); await wait(200);
@@ -186,7 +186,7 @@ await check('no horizontal page overflow at 390px', () => document.documentEleme
 await shot('mobile-board');
 await page.goto(BASE + '#/list'); await wait(600);
 await shot('mobile-list');
-await page.goto(BASE + '#/board?issue=HBR-101'); await wait(600);
+await page.goto(BASE + '#/board?issue=SETU-101'); await wait(600);
 await shot('mobile-issue');
 await page.goto(BASE + '#/summary'); await wait(1100);
 await shot('mobile-summary');
